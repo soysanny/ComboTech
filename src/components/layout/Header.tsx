@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Menu, X, Sun, Moon, Computer, Phone } from "lucide-react";
+import {
+  Menu,
+  X,
+  Sun,
+  Moon,
+  Computer,
+  Phone,
+  MessageCircle,
+  ArrowUpRight,
+} from "lucide-react";
 import { Suspense, useState } from "react";
 import { ROUTES } from "@/constants/routes";
 import { SITE, CATEGORY_NAV, BRAND_NAV, brandNavHref } from "@/constants/site";
@@ -81,12 +90,13 @@ function CategoryNavItems({
 }: {
   activeCategory?: string | null;
 }) {
-  const pathname = usePathname();
-  const isContactActive = pathname === ROUTES.contact;
-
   return (
-    <div className="border-b border-[var(--surface-border)] bg-[var(--surface-strong-bg)]">
-      <div className="mx-auto flex h-[66px] w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+    <div className="relative border-t border-[var(--surface-border)] bg-[linear-gradient(180deg,color-mix(in_oklch,var(--surface-strong-bg)_94%,transparent),color-mix(in_oklch,var(--primary)_7%,transparent))] supports-[backdrop-filter]:backdrop-blur-xl">
+      <span
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[color-mix(in_oklch,var(--primary)_45%,transparent)] to-transparent"
+        aria-hidden
+      />
+      <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
         <nav
           aria-label="Product categories"
           className="flex min-w-0 flex-1 [scrollbar-width:none] items-center gap-1 overflow-x-auto overscroll-x-contain py-2 [&::-webkit-scrollbar]:hidden"
@@ -99,31 +109,44 @@ function CategoryNavItems({
                 key={category.slug}
                 href={`${ROUTES.products}?category=${category.slug}`}
                 aria-current={isActive ? "page" : undefined}
-                className={primaryNavItemClasses(
-                  isActive,
-                  "focus-visible:ring-ring/60 focus-visible:ring-offset-background inline-flex h-11 shrink-0 items-center px-3.5 text-[15px] tracking-normal whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:px-4 sm:text-base lg:h-12",
+                className={cn(
+                  "group/item focus-visible:ring-ring/60 focus-visible:ring-offset-background relative inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-[15px] font-medium whitespace-nowrap transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:px-4",
+                  isActive
+                    ? "active-pill text-white shadow-[0_10px_24px_-14px_rgba(96,165,250,0.9)]"
+                    : "text-foreground/70 hover:text-foreground hover:ring-[color-mix(in_oklch,var(--primary)_28%,transparent)] ring-1 ring-transparent hover:-translate-y-0.5 hover:bg-[linear-gradient(120deg,color-mix(in_oklch,var(--primary)_16%,transparent),color-mix(in_oklch,var(--primary)_5%,transparent))] hover:shadow-[0_10px_22px_-16px_rgba(96,165,250,0.85)]",
                 )}
               >
                 {category.label}
+                <span
+                  aria-hidden
+                  className={cn(
+                    "pointer-events-none absolute inset-x-4 -bottom-px h-px origin-center rounded-full bg-gradient-to-r from-transparent via-primary to-transparent transition-all duration-300",
+                    isActive
+                      ? "opacity-0"
+                      : "scale-x-0 opacity-0 group-hover/item:scale-x-100 group-hover/item:opacity-100",
+                  )}
+                />
               </Link>
             );
           })}
         </nav>
 
         <span
-          className="h-6 w-px shrink-0 bg-[var(--surface-border)]"
+          className="h-7 w-px shrink-0 bg-gradient-to-b from-transparent via-[var(--surface-border-hover)] to-transparent"
           aria-hidden
         />
 
         <Link
           href={ROUTES.contact}
-          aria-current={isContactActive ? "page" : undefined}
-          className={primaryNavItemClasses(
-            isContactActive,
-            "focus-visible:ring-ring/60 focus-visible:ring-offset-background inline-flex h-11 shrink-0 items-center px-3 text-[15px] tracking-normal whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:px-4 sm:text-base lg:h-12",
-          )}
+          className="group/contact relative inline-flex h-9 shrink-0 items-center gap-2 overflow-hidden rounded-full bg-[linear-gradient(120deg,oklch(0.75_0.15_245),oklch(0.68_0.14_210))] px-4 text-[15px] font-medium whitespace-nowrap text-slate-950 shadow-[0_10px_28px_-16px_rgba(56,189,248,0.75)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_14px_34px_-14px_rgba(56,189,248,0.9)] focus-visible:ring-ring/60 focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:brightness-95"
         >
+          <span
+            aria-hidden
+            className="absolute inset-0 -translate-x-full bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.45),transparent)] transition-transform duration-700 ease-out group-hover/contact:translate-x-full"
+          />
+          <MessageCircle className="size-4 transition-transform duration-200 group-hover/contact:-rotate-6" />
           Contact Us
+          <ArrowUpRight className="size-3.5 opacity-70 transition-transform duration-200 group-hover/contact:translate-x-0.5 group-hover/contact:-translate-y-0.5" />
         </Link>
       </div>
     </div>
@@ -292,7 +315,7 @@ export function Header() {
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-2">
+          <div className="border-border/60 mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
             <a
               href={SITE.phoneHref}
               className="text-foreground/70 hover:text-foreground flex items-center gap-2 text-[15px] font-medium transition-colors duration-200"
@@ -300,6 +323,14 @@ export function Header() {
               <Phone className="text-primary size-[18px]" />
               {SITE.phoneDisplay}
             </a>
+            <Link
+              href={ROUTES.contact}
+              onClick={() => setIsMenuOpen(false)}
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-[linear-gradient(120deg,oklch(0.75_0.15_245),oklch(0.68_0.14_210))] px-4 text-[15px] font-medium text-slate-950 shadow-[0_10px_28px_-16px_rgba(56,189,248,0.75)] transition-all duration-200 hover:brightness-110"
+            >
+              <MessageCircle className="size-4" />
+              Contact Us
+            </Link>
           </div>
         </nav>
       </div>
