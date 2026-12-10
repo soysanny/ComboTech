@@ -274,10 +274,7 @@ const whyChooseUs = [
 
 function WhyChooseUs() {
   return (
-    <SectionShell
-      spacing="lg"
-      className="font-[family-name:var(--font-geist-sans)]"
-    >
+    <SectionShell spacing="lg" className="font-[family-name:var(--font-inter)]">
       <div className="text-center">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
           Why Choose Us
@@ -304,7 +301,7 @@ function WhyChooseUs() {
                   <Icon className="size-6" />
                 </div>
                 <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
-                <p className="text-muted-foreground mt-2.5 text-sm leading-relaxed break-words text-pretty">
+                <p className="text-muted-foreground mt-2.5 text-sm leading-relaxed text-pretty break-words">
                   {item.desc}
                 </p>
               </div>

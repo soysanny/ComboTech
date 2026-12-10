@@ -112,7 +112,7 @@ function ProductImage({
           aria-label={`${productName} image coming soon`}
           className="surface-inset flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl px-4 text-center"
         >
-          <span className="bg-[var(--surface-bg)] text-muted-foreground inline-flex size-12 items-center justify-center rounded-full border border-[var(--surface-border)] text-lg font-bold">
+          <span className="text-muted-foreground inline-flex size-12 items-center justify-center rounded-full border border-[var(--surface-border)] bg-[var(--surface-bg)] text-lg font-bold">
             {productName.charAt(0).toUpperCase()}
           </span>
           <span className="text-muted-foreground text-[11px] font-medium">
@@ -142,8 +142,8 @@ function PriceBlock({
     >
       <span
         className={cn(
-          "font-bold tracking-tight whitespace-nowrap",
-          size === "card" ? "text-lg sm:text-xl" : "text-2xl",
+          "font-bold tracking-tight whitespace-nowrap tabular-nums",
+          size === "card" ? "text-xl" : "text-2xl",
         )}
       >
         {formatCurrency(pricing.price, product.currency)}
@@ -151,7 +151,7 @@ function PriceBlock({
       {pricing.hasDiscount && (
         <span
           className={cn(
-            "text-muted-foreground line-through whitespace-nowrap",
+            "text-muted-foreground whitespace-nowrap tabular-nums line-through",
             size === "card" ? "text-xs sm:text-sm" : "text-base",
           )}
         >
@@ -250,21 +250,21 @@ export function ProductCard({
   const cardDetails = (
     <>
       <p
-        className="text-muted-foreground line-clamp-1 min-h-4 text-[11px] font-medium tracking-wide uppercase"
+        className="text-muted-foreground line-clamp-1 min-h-4 text-xs font-semibold tracking-[0.08em] uppercase"
         title={brandLine}
       >
         {brandLine}
       </p>
 
       <h3
-        className="line-clamp-2 min-h-[2.5rem] text-sm leading-snug font-semibold break-words"
+        className="line-clamp-2 min-h-[2.5rem] text-base leading-snug font-semibold break-words"
         title={product.name}
       >
         {product.name}
       </h3>
 
       {specLine && (
-        <p className="text-muted-foreground line-clamp-1 text-xs leading-relaxed">
+        <p className="text-muted-foreground line-clamp-1 text-[13px] leading-relaxed font-normal">
           {specLine}
         </p>
       )}

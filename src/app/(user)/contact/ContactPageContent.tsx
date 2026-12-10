@@ -111,7 +111,7 @@ function ContactInfo() {
           const content = (
             <div
               className={cn(
-                "surface-glass flex h-full items-start gap-4 rounded-xl p-5 font-[family-name:var(--font-geist-sans)] transition-all duration-300 sm:p-6",
+                "surface-glass flex h-full items-start gap-4 rounded-xl p-5 font-[family-name:var(--font-inter)] transition-all duration-300 sm:p-6",
                 channel.href &&
                   "surface-hover group hover:-translate-y-0.5 hover:shadow-md",
               )}

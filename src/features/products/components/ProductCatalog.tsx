@@ -82,15 +82,8 @@ function CatalogContent() {
   };
 
   return (
-    <PageWrapper className="py-8">
-      <div className="mb-6 space-y-2">
-        <h1 className="text-foreground text-3xl font-bold tracking-tight">
-          Products
-        </h1>
-        <p className="text-muted-foreground">
-          Browse our catalog of computers, components, and accessories.
-        </p>
-      </div>
+    <PageWrapper className="py-4">
+      <h1 className="sr-only">Products</h1>
 
       <div className="space-y-5">
         <div className="surface-glass flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center">
@@ -210,8 +203,7 @@ export function ProductCatalog() {
   return (
     <Suspense
       fallback={
-        <PageWrapper className="py-8">
-          <Skeleton className="mb-8 h-10 w-48" />
+        <PageWrapper className="py-4">
           <div className="space-y-5">
             <Skeleton className="h-16 w-full rounded-2xl" />
             <ProductGridSkeleton count={8} />
