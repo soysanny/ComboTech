@@ -15,12 +15,7 @@ import { SalesBarChart } from "@/components/charts/SalesBarChart";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAdminStats } from "@/features/admin";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { ROUTES } from "@/constants/routes";
@@ -102,7 +97,7 @@ export function AdminDashboardContent() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-lg">
               <DollarSign className="text-primary size-5" />
               Revenue trend
             </CardTitle>
@@ -114,7 +109,7 @@ export function AdminDashboardContent() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-lg">
               <ShoppingBag className="text-primary size-5" />
               Orders by month
             </CardTitle>
@@ -136,13 +131,16 @@ export function AdminDashboardContent() {
                 <tr className="border-b text-left">
                   <th className="pb-3 font-semibold">Product</th>
                   <th className="pb-3 font-semibold">Sold</th>
-                  <th className="pb-3 font-semibold text-right">Revenue</th>
+                  <th className="pb-3 text-right font-semibold">Revenue</th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
                 {data.bestSellers.map((product) => (
-                  <tr key={product.productId} className="border-b last:border-0">
-                    <td className="py-3 font-medium text-foreground">
+                  <tr
+                    key={product.productId}
+                    className="border-b last:border-0"
+                  >
+                    <td className="text-foreground py-3 font-medium">
                       {product.name}
                     </td>
                     <td className="py-3">{product.soldCount}</td>

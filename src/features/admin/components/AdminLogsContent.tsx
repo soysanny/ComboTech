@@ -15,7 +15,10 @@ import type { DataTableColumn } from "@/components/tables/DataTable";
 import { formatDateTime } from "@/utils/formatDate";
 import { downloadCsv } from "@/utils/csvExport";
 
-const logTypeVariant: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+const logTypeVariant: Record<
+  string,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
   login: "default",
   logout: "secondary",
   product_change: "outline",
@@ -35,11 +38,17 @@ export function AdminLogsContent() {
       key: "type",
       header: "Type",
       render: (row) => (
-        <Badge variant={logTypeVariant[row.type] ?? "outline"}>{row.type}</Badge>
+        <Badge variant={logTypeVariant[row.type] ?? "outline"}>
+          {row.type}
+        </Badge>
       ),
     },
     { key: "actor", header: "Actor", render: (row) => row.actor },
-    { key: "description", header: "Description", render: (row) => row.description },
+    {
+      key: "description",
+      header: "Description",
+      render: (row) => row.description,
+    },
     {
       key: "createdAt",
       header: "Timestamp",
@@ -62,7 +71,11 @@ export function AdminLogsContent() {
       description="Review admin actions and system events."
     >
       <div className="flex justify-end">
-        <Button variant="outline" onClick={handleExport} disabled={logs.length === 0}>
+        <Button
+          variant="outline"
+          onClick={handleExport}
+          disabled={logs.length === 0}
+        >
           <Download className="mr-1.5 size-4" />
           Export CSV
         </Button>
@@ -74,7 +87,9 @@ export function AdminLogsContent() {
         <EmptyState
           title="Failed to load logs"
           description={error?.message ?? "Something went wrong."}
-          action={<Button onClick={() => window.location.reload()}>Try again</Button>}
+          action={
+            <Button onClick={() => window.location.reload()}>Try again</Button>
+          }
         />
       ) : (
         <>

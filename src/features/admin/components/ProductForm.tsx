@@ -22,7 +22,11 @@ import {
   resolveBrand,
   seriesOptionsForBrand,
 } from "@/features/products/lib/catalogMeta";
-import type { Product, CreateProductInput, ProductSpecs } from "@/features/products/types";
+import type {
+  Product,
+  CreateProductInput,
+  ProductSpecs,
+} from "@/features/products/types";
 
 export interface ProductFormData {
   name: string;
@@ -99,7 +103,11 @@ export interface ProductFormProps {
 }
 
 /** Admin product create/edit form. */
-export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProps) {
+export function ProductForm({
+  initialValue,
+  onSubmit,
+  loading,
+}: ProductFormProps) {
   const {
     register,
     handleSubmit,
@@ -188,7 +196,11 @@ export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProp
     if (formData.display) specs.display = formData.display;
     if (formData.screenSize) specs.screenSize = formData.screenSize;
     if (formData.os) specs.os = formData.os;
-    if (formData.ports) specs.ports = formData.ports.split(",").map((s) => s.trim()).filter(Boolean);
+    if (formData.ports)
+      specs.ports = formData.ports
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
     if (formData.weight) specs.weight = formData.weight;
     if (formData.color) specs.color = formData.color;
 
@@ -225,11 +237,18 @@ export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProp
       warrantyMonths: formData.warrantyMonths,
       thumbnail,
       images,
-      tags: formData.tags?.split(",").map((s) => s.trim()).filter(Boolean) ?? [],
+      tags:
+        formData.tags
+          ?.split(",")
+          .map((s) => s.trim())
+          .filter(Boolean) ?? [],
       productCode: formData.productCode?.trim() || undefined,
       badge: formData.badge?.trim() || undefined,
       freeGifts:
-        formData.freeGifts?.split(",").map((s) => s.trim()).filter(Boolean) ?? [],
+        formData.freeGifts
+          ?.split(",")
+          .map((s) => s.trim())
+          .filter(Boolean) ?? [],
       specs,
       isFeatured: formData.isFeatured,
       isNewArrival: formData.isNewArrival,
@@ -261,7 +280,9 @@ export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProp
         <div className="space-y-2">
           <Label htmlFor="name">Name</Label>
           <Input id="name" {...register("name")} />
-          {errors.name && <p className="text-destructive text-xs">{errors.name.message}</p>}
+          {errors.name && (
+            <p className="text-destructive text-xs">{errors.name.message}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="modelKey">Model key</Label>
@@ -308,7 +329,9 @@ export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProp
               </Select>
             )}
           />
-          {errors.brand && <p className="text-destructive text-xs">{errors.brand.message}</p>}
+          {errors.brand && (
+            <p className="text-destructive text-xs">{errors.brand.message}</p>
+          )}
           {brandValue && isPlaceholderBrand(brandValue) && (
             <p className="text-destructive text-xs">
               This value is a component type, not a manufacturer. Verify the
@@ -352,7 +375,10 @@ export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProp
             control={control}
             name="category"
             render={({ field }) => (
-              <Select value={field.value || undefined} onValueChange={field.onChange}>
+              <Select
+                value={field.value || undefined}
+                onValueChange={field.onChange}
+              >
                 <SelectTrigger id="category" className="w-full">
                   <SelectValue placeholder="Select a category" />
                 </SelectTrigger>
@@ -366,26 +392,46 @@ export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProp
               </Select>
             )}
           />
-          {errors.category && <p className="text-destructive text-xs">{errors.category.message}</p>}
+          {errors.category && (
+            <p className="text-destructive text-xs">
+              {errors.category.message}
+            </p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="productCode">Product code / SKU</Label>
-          <Input id="productCode" {...register("productCode")} placeholder="e.g. L001-B1503CVA1" />
+          <Input
+            id="productCode"
+            {...register("productCode")}
+            placeholder="e.g. L001-B1503CVA1"
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="warrantyMonths">Warranty (months)</Label>
-          <Input id="warrantyMonths" type="number" {...register("warrantyMonths")} />
+          <Input
+            id="warrantyMonths"
+            type="number"
+            {...register("warrantyMonths")}
+          />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="badge">Badge / ribbon</Label>
-          <Input id="badge" {...register("badge")} placeholder="e.g. VIP SPECS" />
+          <Input
+            id="badge"
+            {...register("badge")}
+            placeholder="e.g. VIP SPECS"
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="freeGifts">Free gifts (comma separated)</Label>
-          <Input id="freeGifts" {...register("freeGifts")} placeholder="e.g. Backpack, Wireless Mouse" />
+          <Input
+            id="freeGifts"
+            {...register("freeGifts")}
+            placeholder="e.g. Backpack, Wireless Mouse"
+          />
         </div>
       </div>
 
@@ -393,23 +439,36 @@ export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProp
         <div className="space-y-2">
           <Label htmlFor="price">Price</Label>
           <Input id="price" type="number" step="0.01" {...register("price")} />
-          {errors.price && <p className="text-destructive text-xs">{errors.price.message}</p>}
+          {errors.price && (
+            <p className="text-destructive text-xs">{errors.price.message}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="originalPrice">Original price</Label>
-          <Input id="originalPrice" type="number" step="0.01" {...register("originalPrice")} />
+          <Input
+            id="originalPrice"
+            type="number"
+            step="0.01"
+            {...register("originalPrice")}
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="stock">Stock</Label>
           <Input id="stock" type="number" {...register("stock")} />
-          {errors.stock && <p className="text-destructive text-xs">{errors.stock.message}</p>}
+          {errors.stock && (
+            <p className="text-destructive text-xs">{errors.stock.message}</p>
+          )}
         </div>
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="description">Description</Label>
         <Textarea id="description" rows={3} {...register("description")} />
-        {errors.description && <p className="text-destructive text-xs">{errors.description.message}</p>}
+        {errors.description && (
+          <p className="text-destructive text-xs">
+            {errors.description.message}
+          </p>
+        )}
       </div>
 
       <div className="space-y-2">
@@ -420,7 +479,9 @@ export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProp
       <div className="space-y-2">
         <Label htmlFor="images">Image URLs (comma separated)</Label>
         <Textarea id="images" rows={2} {...register("images")} />
-        {errors.images && <p className="text-destructive text-xs">{errors.images.message}</p>}
+        {errors.images && (
+          <p className="text-destructive text-xs">{errors.images.message}</p>
+        )}
       </div>
 
       <div className="space-y-2">
@@ -430,17 +491,28 @@ export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProp
 
       <div className="border-t pt-4">
         <h3 className="text-sm font-semibold">Specifications (optional)</h3>
-        <p className="text-muted-foreground text-xs">Fill in details like CPU, RAM, GPU etc. for laptops and hardware products.</p>
+        <p className="text-muted-foreground text-xs">
+          Fill in details like CPU, RAM, GPU etc. for laptops and hardware
+          products.
+        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="cpu">CPU</Label>
-          <Input id="cpu" {...register("cpu")} placeholder="e.g. Intel Core i7-13700H" />
+          <Input
+            id="cpu"
+            {...register("cpu")}
+            placeholder="e.g. Intel Core i7-13700H"
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="gpu">GPU</Label>
-          <Input id="gpu" {...register("gpu")} placeholder="e.g. NVIDIA RTX 4060 8GB" />
+          <Input
+            id="gpu"
+            {...register("gpu")}
+            placeholder="e.g. NVIDIA RTX 4060 8GB"
+          />
         </div>
       </div>
 
@@ -451,7 +523,11 @@ export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProp
         </div>
         <div className="space-y-2">
           <Label htmlFor="storage">Storage</Label>
-          <Input id="storage" {...register("storage")} placeholder="e.g. 512GB NVMe SSD" />
+          <Input
+            id="storage"
+            {...register("storage")}
+            placeholder="e.g. 512GB NVMe SSD"
+          />
         </div>
       </div>
 
@@ -469,11 +545,21 @@ export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProp
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-2">
           <Label htmlFor="display">Display</Label>
-          <Input id="display" {...register("display")} placeholder="e.g. 15.6&apos; FHD IPS" />
+          <Input
+            id="display"
+            {...register("display")}
+            placeholder="e.g. 15.6' FHD IPS"
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="screenSize">Screen size (in)</Label>
-          <Input id="screenSize" type="number" step="0.1" {...register("screenSize")} placeholder="e.g. 15.6" />
+          <Input
+            id="screenSize"
+            type="number"
+            step="0.1"
+            {...register("screenSize")}
+            placeholder="e.g. 15.6"
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="os">OS</Label>
@@ -484,18 +570,30 @@ export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProp
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="ports">Ports (comma separated)</Label>
-          <Input id="ports" {...register("ports")} placeholder="e.g. USB-C, HDMI, 3.5mm" />
+          <Input
+            id="ports"
+            {...register("ports")}
+            placeholder="e.g. USB-C, HDMI, 3.5mm"
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="weight">Weight</Label>
-          <Input id="weight" {...register("weight")} placeholder="e.g. 1.8 kg" />
+          <Input
+            id="weight"
+            {...register("weight")}
+            placeholder="e.g. 1.8 kg"
+          />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="color">Color</Label>
-          <Input id="color" {...register("color")} placeholder="e.g. Misty Grey" />
+          <Input
+            id="color"
+            {...register("color")}
+            placeholder="e.g. Misty Grey"
+          />
         </div>
       </div>
 
@@ -504,31 +602,47 @@ export function ProductForm({ initialValue, onSubmit, loading }: ProductFormProp
           <Checkbox
             id="isFeatured"
             checked={featured}
-            onCheckedChange={(checked) => setValue("isFeatured", checked === true)}
+            onCheckedChange={(checked) =>
+              setValue("isFeatured", checked === true)
+            }
           />
-          <Label htmlFor="isFeatured" className="cursor-pointer">Featured</Label>
+          <Label htmlFor="isFeatured" className="cursor-pointer">
+            Featured
+          </Label>
         </div>
         <div className="flex items-center gap-2">
           <Checkbox
             id="isNewArrival"
             checked={newArrival}
-            onCheckedChange={(checked) => setValue("isNewArrival", checked === true)}
+            onCheckedChange={(checked) =>
+              setValue("isNewArrival", checked === true)
+            }
           />
-          <Label htmlFor="isNewArrival" className="cursor-pointer">New arrival</Label>
+          <Label htmlFor="isNewArrival" className="cursor-pointer">
+            New arrival
+          </Label>
         </div>
         <div className="flex items-center gap-2">
           <Checkbox
             id="isBestSeller"
             checked={bestSeller}
-            onCheckedChange={(checked) => setValue("isBestSeller", checked === true)}
+            onCheckedChange={(checked) =>
+              setValue("isBestSeller", checked === true)
+            }
           />
-          <Label htmlFor="isBestSeller" className="cursor-pointer">Best seller</Label>
+          <Label htmlFor="isBestSeller" className="cursor-pointer">
+            Best seller
+          </Label>
         </div>
       </div>
 
       <div className="flex justify-end pt-2">
         <Button type="submit" disabled={loading}>
-          {loading ? "Saving..." : initialValue ? "Update product" : "Create product"}
+          {loading
+            ? "Saving..."
+            : initialValue
+              ? "Update product"
+              : "Create product"}
         </Button>
       </div>
     </form>

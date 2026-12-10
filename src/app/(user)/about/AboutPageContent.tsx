@@ -304,7 +304,7 @@ function WhyChooseUs() {
                   <Icon className="size-6" />
                 </div>
                 <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
-                <p className="text-muted-foreground mt-2.5 text-sm leading-relaxed break-words text-pretty">
+                <p className="text-muted-foreground mt-2.5 text-sm leading-relaxed text-pretty break-words">
                   {item.desc}
                 </p>
               </div>

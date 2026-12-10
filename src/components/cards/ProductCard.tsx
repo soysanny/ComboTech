@@ -112,7 +112,7 @@ function ProductImage({
           aria-label={`${productName} image coming soon`}
           className="surface-inset flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl px-4 text-center"
         >
-          <span className="bg-[var(--surface-bg)] text-muted-foreground inline-flex size-12 items-center justify-center rounded-full border border-[var(--surface-border)] text-lg font-bold">
+          <span className="text-muted-foreground inline-flex size-12 items-center justify-center rounded-full border border-[var(--surface-border)] bg-[var(--surface-bg)] text-lg font-bold">
             {productName.charAt(0).toUpperCase()}
           </span>
           <span className="text-muted-foreground text-[11px] font-medium">
@@ -151,7 +151,7 @@ function PriceBlock({
       {pricing.hasDiscount && (
         <span
           className={cn(
-            "text-muted-foreground line-through whitespace-nowrap",
+            "text-muted-foreground whitespace-nowrap line-through",
             size === "card" ? "text-xs sm:text-sm" : "text-base",
           )}
         >

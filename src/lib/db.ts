@@ -26,12 +26,14 @@ function isTransientConnectionError(error: unknown): boolean {
   return (
     /can't reach database server|connection|timed out|deadlock/i.test(
       message,
-    ) ||
-    /P1001|P1002|P1008|P1017|P2028|P2034/.test(code)
+    ) || /P1001|P1002|P1008|P1017|P2028|P2034/.test(code)
   );
 }
 
-async function withRetry<T>(operation: () => Promise<T>, attempts = 3): Promise<T> {
+async function withRetry<T>(
+  operation: () => Promise<T>,
+  attempts = 3,
+): Promise<T> {
   let lastError: unknown;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
@@ -60,7 +62,10 @@ export async function getCollection<T>(name: string): Promise<T[]> {
 }
 
 /** Replace an entire collection atomically. */
-export async function saveCollection<T>(name: string, data: T[]): Promise<void> {
+export async function saveCollection<T>(
+  name: string,
+  data: T[],
+): Promise<void> {
   await withRetry(() =>
     prisma.$transaction(async (tx) => {
       await tx.collectionItem.deleteMany({ where: { collection: name } });

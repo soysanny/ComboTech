@@ -1,11 +1,16 @@
 import { NextResponse } from "next/server";
 import { getCollection, saveCollection, paginate } from "@/lib/db";
 import { getAuth, unauthorized } from "@/lib/auth";
+import { readJsonBody } from "@/lib/http";
 import { withCatalogIdentity } from "@/features/products/lib/catalogMeta";
 import type { Product, CreateProductInput } from "@/features/products/types";
 
 function slugify(name: string): string {
-  return name.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-");
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-");
 }
 
 export async function GET(request: Request) {
@@ -35,7 +40,9 @@ export async function POST(request: Request) {
   const auth = await getAuth(request);
   if (!auth || auth.role !== "admin") return unauthorized();
 
-  const body = (await request.json()) as CreateProductInput;
+  const json = await readJsonBody<CreateProductInput>(request);
+  if (!json.ok) return json.response;
+  const body = json.data;
   const now = new Date().toISOString();
   const newProduct: Product = withCatalogIdentity<Product>({
     ...body,

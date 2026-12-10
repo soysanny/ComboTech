@@ -33,7 +33,7 @@ export function ProductGallery({ images, alt }: ProductGalleryProps) {
             aria-label={`${alt} image coming soon`}
             className="surface-inset flex h-full flex-col items-center justify-center gap-3 rounded-2xl p-6 text-center"
           >
-            <span className="bg-[var(--surface-bg)] text-muted-foreground inline-flex size-16 items-center justify-center rounded-full border border-[var(--surface-border)] text-2xl font-bold">
+            <span className="text-muted-foreground inline-flex size-16 items-center justify-center rounded-full border border-[var(--surface-border)] bg-[var(--surface-bg)] text-2xl font-bold">
               {alt.charAt(0).toUpperCase()}
             </span>
             <span className="text-muted-foreground text-sm font-medium">

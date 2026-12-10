@@ -202,8 +202,7 @@ export function normalizeCatalogParams(params: URLSearchParams): string {
 }
 
 export type CatalogPatch =
-  | Partial<CatalogState>
-  | ((state: CatalogState) => Partial<CatalogState>);
+  Partial<CatalogState> | ((state: CatalogState) => Partial<CatalogState>);
 
 /**
  * Merge a change into the current catalog state.
@@ -226,17 +225,13 @@ export function applyCatalogPatch(
   const next: CatalogState = {
     ...state,
     ...resolved,
-    brands: normalizeBrandSelection(
-      hasBrands ? resolved.brands : state.brands,
-    ),
+    brands: normalizeBrandSelection(hasBrands ? resolved.brands : state.brands),
   };
 
   const brandsChanged =
-    hasBrands &&
-    !sameBrandSelection(next.brands, state.brands);
+    hasBrands && !sameBrandSelection(next.brands, state.brands);
   const searchChanged =
-    hasSearch &&
-    (next.search?.trim() ?? "") !== (state.search?.trim() ?? "");
+    hasSearch && (next.search?.trim() ?? "") !== (state.search?.trim() ?? "");
   const brandSearch = parseBrandOnlySearch(next.search);
 
   if (brandSearch) {
@@ -266,9 +261,7 @@ export function applyCatalogPatch(
     const searchUnchanged =
       !hasSearch ||
       (next.search?.trim() ?? "") === (state.search?.trim() ?? "");
-    const selected = next.brands[0]
-      ? resolveBrand(next.brands[0])
-      : undefined;
+    const selected = next.brands[0] ? resolveBrand(next.brands[0]) : undefined;
 
     if (
       previousBrandSearch &&

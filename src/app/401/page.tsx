@@ -13,9 +13,7 @@ export default function UnauthorizedPage() {
       <p className="text-muted-foreground mt-8 text-xs font-bold tracking-[0.16em] uppercase">
         401 — Authentication required
       </p>
-      <h1 className="mt-3 text-4xl font-bold tracking-tight">
-        Please sign in
-      </h1>
+      <h1 className="mt-3 text-4xl font-bold tracking-tight">Please sign in</h1>
       <p className="text-muted-foreground mt-3 max-w-md text-base leading-relaxed">
         You need to sign in to access this page. Use your CAMBOTECH account to
         continue.

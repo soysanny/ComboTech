@@ -53,4 +53,3 @@ export const ORDER_STATUS_LIST: readonly OrderStatus[] = [
   ...ORDER_TIMELINE,
   ORDER_STATUS.cancelled,
 ];
-

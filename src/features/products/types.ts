@@ -81,10 +81,7 @@ export interface Product {
 }
 
 export type ProductSortOption =
-  | "newest"
-  | "price_asc"
-  | "price_desc"
-  | "best_selling";
+  "newest" | "price_asc" | "price_desc" | "best_selling";
 
 export interface ProductFilters {
   search?: string;
@@ -119,11 +116,7 @@ export interface ProductQueryParams extends PaginationParams, ProductFilters {
 /** Payloads for admin product mutations. */
 export type CreateProductInput = Omit<
   Product,
-  | "id"
-  | "soldCount"
-  | "createdAt"
-  | "updatedAt"
-  | "slug"
+  "id" | "soldCount" | "createdAt" | "updatedAt" | "slug"
 >;
 
 export type UpdateProductInput = Partial<CreateProductInput> & { id: string };

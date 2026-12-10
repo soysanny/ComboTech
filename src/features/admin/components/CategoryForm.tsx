@@ -30,7 +30,11 @@ export interface CategoryFormProps {
 }
 
 /** Admin category create/edit form. */
-export function CategoryForm({ initialValue, onSubmit, loading }: CategoryFormProps) {
+export function CategoryForm({
+  initialValue,
+  onSubmit,
+  loading,
+}: CategoryFormProps) {
   const {
     register,
     handleSubmit,
@@ -57,13 +61,17 @@ export function CategoryForm({ initialValue, onSubmit, loading }: CategoryFormPr
       <div className="space-y-2">
         <Label htmlFor="name">Name</Label>
         <Input id="name" {...register("name")} />
-        {errors.name && <p className="text-destructive text-xs">{errors.name.message}</p>}
+        {errors.name && (
+          <p className="text-destructive text-xs">{errors.name.message}</p>
+        )}
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="slug">Slug</Label>
         <Input id="slug" {...register("slug")} />
-        {errors.slug && <p className="text-destructive text-xs">{errors.slug.message}</p>}
+        {errors.slug && (
+          <p className="text-destructive text-xs">{errors.slug.message}</p>
+        )}
       </div>
 
       <div className="space-y-2">
@@ -78,7 +86,11 @@ export function CategoryForm({ initialValue, onSubmit, loading }: CategoryFormPr
 
       <div className="flex justify-end pt-2">
         <Button type="submit" disabled={loading}>
-          {loading ? "Saving..." : initialValue ? "Update category" : "Create category"}
+          {loading
+            ? "Saving..."
+            : initialValue
+              ? "Update category"
+              : "Create category"}
         </Button>
       </div>
     </form>

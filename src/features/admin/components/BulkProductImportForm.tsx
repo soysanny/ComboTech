@@ -24,7 +24,8 @@ export function BulkProductImportForm({
   const [fileName, setFileName] = useState("");
 
   const parsed = useMemo<ParseResult>(
-    () => (text.trim() ? parseProductImport(text) : { products: [], errors: [] }),
+    () =>
+      text.trim() ? parseProductImport(text) : { products: [], errors: [] },
     [text],
   );
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCollection, saveCollection } from "@/lib/db";
 import { getAuth, unauthorized } from "@/lib/auth";
+import { readJsonBody } from "@/lib/http";
 import { withCatalogIdentity } from "@/features/products/lib/catalogMeta";
 import type { CreateProductInput, Product } from "@/features/products/types";
 
@@ -16,7 +17,9 @@ export async function POST(request: Request) {
   const auth = await getAuth(request);
   if (!auth || auth.role !== "admin") return unauthorized();
 
-  const body = (await request.json()) as { products?: unknown };
+  const json = await readJsonBody<{ products?: unknown }>(request);
+  if (!json.ok) return json.response;
+  const body = json.data;
   if (!Array.isArray(body.products)) {
     return NextResponse.json(
       { message: "products must be an array." },

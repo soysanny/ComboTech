@@ -14,10 +14,7 @@ interface CatalogSearchFormProps extends CatalogSearchInputProps {
   initialValue?: string;
 }
 
-function CatalogSearchForm({
-  initialValue,
-  onSearch,
-}: CatalogSearchFormProps) {
+function CatalogSearchForm({ initialValue, onSearch }: CatalogSearchFormProps) {
   const [draft, setDraft] = useState(initialValue ?? "");
 
   const submit = (event: React.FormEvent) => {

@@ -8,8 +8,10 @@ import {
   type OrderStatus,
 } from "@/constants/orderStatus";
 
-export interface StatusStepperProps
-  extends Omit<StepperProps, "steps" | "activeStep"> {
+export interface StatusStepperProps extends Omit<
+  StepperProps,
+  "steps" | "activeStep"
+> {
   status: OrderStatus;
   timestamps?: Partial<Record<OrderStatus, string>>;
   cancelledAt?: string;
@@ -26,7 +28,7 @@ export function StatusStepper({
 }: StatusStepperProps) {
   if (status === ORDER_STATUS.cancelled) {
     return (
-      <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-destructive text-sm">
+      <div className="border-destructive/20 bg-destructive/5 text-destructive rounded-xl border p-4 text-sm">
         This order has been cancelled
         {cancelledAt ? ` on ${cancelledAt}` : ""}.
       </div>

@@ -92,7 +92,8 @@ const VERIFIED_BRAND_FIXES = [
     match: /^razer kraken-v3 x$/i,
     brand: "RAZER",
     series: "Kraken",
-    reason: "reported NZXT/Razer mismatch; verified against product name and SKU",
+    reason:
+      "reported NZXT/Razer mismatch; verified against product name and SKU",
   },
 ];
 
@@ -112,13 +113,19 @@ function resolveBrand(raw) {
 }
 
 function normalizeProduct(product) {
-  const fixes = VERIFIED_BRAND_FIXES.filter((fix) => fix.match.test(product.name));
+  const fixes = VERIFIED_BRAND_FIXES.filter((fix) =>
+    fix.match.test(product.name),
+  );
   const fix = fixes[0];
   const brand = fix ? fix.brand : resolveBrand(product.brand);
   const brandId = slugify(brand);
   const categoryId = product.category ? `cat-${product.category}` : undefined;
 
-  let series = fix?.series ?? String(product.series ?? "").replace(/\s+/g, " ").trim();
+  let series =
+    fix?.series ??
+    String(product.series ?? "")
+      .replace(/\s+/g, " ")
+      .trim();
   let seriesId;
   if (!series || slugify(series) === brandId) {
     series = undefined;
@@ -132,7 +139,9 @@ function normalizeProduct(product) {
     brand,
     brandId,
     ...(categoryId ? { categoryId } : {}),
-    ...(series ? { series, seriesId } : { series: undefined, seriesId: undefined }),
+    ...(series
+      ? { series, seriesId }
+      : { series: undefined, seriesId: undefined }),
   };
 
   // Product ratings and reviews were removed from the storefront. Stored
@@ -145,10 +154,15 @@ function normalizeProduct(product) {
 
 function reviewReasons(product) {
   const reasons = [];
-  const normalized = String(product.brand ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+  const normalized = String(product.brand ?? "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
   const brandId = slugify(product.brand);
   if (PLACEHOLDER_BRANDS.has(normalized)) {
-    reasons.push(`brand "${product.brand}" is a component type, not a manufacturer`);
+    reasons.push(
+      `brand "${product.brand}" is a component type, not a manufacturer`,
+    );
   } else if (!CANONICAL_BRANDS[BRAND_ALIASES[brandId] ?? brandId]) {
     reasons.push(`unknown brand "${product.brand}"`);
   }
@@ -159,7 +173,9 @@ function reviewReasons(product) {
     reasons.push("missing SKU / product code");
   }
   if (/[$=]/.test(product.specs?.ram ?? "")) {
-    reasons.push("RAM spec mixes base and upgrade values; verify configuration");
+    reasons.push(
+      "RAM spec mixes base and upgrade values; verify configuration",
+    );
   }
   return reasons;
 }
@@ -192,7 +208,9 @@ function main() {
   );
   console.log(`normalized ${normalized.length} products`);
   console.log(`corrected ${applied.length} brand/series records`);
-  console.log(`manual review: ${review.length} records -> data/catalog-review.json`);
+  console.log(
+    `manual review: ${review.length} records -> data/catalog-review.json`,
+  );
 
   if (updateDatabase) {
     updateCollection(normalized).catch((error) => {

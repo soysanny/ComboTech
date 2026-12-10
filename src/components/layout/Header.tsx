@@ -113,14 +113,14 @@ function CategoryNavItems({
                   "group/item focus-visible:ring-ring/60 focus-visible:ring-offset-background relative inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-[15px] font-medium whitespace-nowrap transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:px-4",
                   isActive
                     ? "active-pill text-white shadow-[0_10px_24px_-14px_rgba(96,165,250,0.9)]"
-                    : "text-foreground/70 hover:text-foreground hover:ring-[color-mix(in_oklch,var(--primary)_28%,transparent)] ring-1 ring-transparent hover:-translate-y-0.5 hover:bg-[linear-gradient(120deg,color-mix(in_oklch,var(--primary)_16%,transparent),color-mix(in_oklch,var(--primary)_5%,transparent))] hover:shadow-[0_10px_22px_-16px_rgba(96,165,250,0.85)]",
+                    : "text-foreground/70 hover:text-foreground ring-1 ring-transparent hover:-translate-y-0.5 hover:bg-[linear-gradient(120deg,color-mix(in_oklch,var(--primary)_16%,transparent),color-mix(in_oklch,var(--primary)_5%,transparent))] hover:shadow-[0_10px_22px_-16px_rgba(96,165,250,0.85)] hover:ring-[color-mix(in_oklch,var(--primary)_28%,transparent)]",
                 )}
               >
                 {category.label}
                 <span
                   aria-hidden
                   className={cn(
-                    "pointer-events-none absolute inset-x-4 -bottom-px h-px origin-center rounded-full bg-gradient-to-r from-transparent via-primary to-transparent transition-all duration-300",
+                    "via-primary pointer-events-none absolute inset-x-4 -bottom-px h-px origin-center rounded-full bg-gradient-to-r from-transparent to-transparent transition-all duration-300",
                     isActive
                       ? "opacity-0"
                       : "scale-x-0 opacity-0 group-hover/item:scale-x-100 group-hover/item:opacity-100",
@@ -138,7 +138,7 @@ function CategoryNavItems({
 
         <Link
           href={ROUTES.contact}
-          className="group/contact relative inline-flex h-9 shrink-0 items-center gap-2 overflow-hidden rounded-full bg-[linear-gradient(120deg,oklch(0.75_0.15_245),oklch(0.68_0.14_210))] px-4 text-[15px] font-medium whitespace-nowrap text-slate-950 shadow-[0_10px_28px_-16px_rgba(56,189,248,0.75)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_14px_34px_-14px_rgba(56,189,248,0.9)] focus-visible:ring-ring/60 focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:brightness-95"
+          className="group/contact focus-visible:ring-ring/60 focus-visible:ring-offset-background relative inline-flex h-9 shrink-0 items-center gap-2 overflow-hidden rounded-full bg-[linear-gradient(120deg,oklch(0.75_0.15_245),oklch(0.68_0.14_210))] px-4 text-[15px] font-medium whitespace-nowrap text-slate-950 shadow-[0_10px_28px_-16px_rgba(56,189,248,0.75)] transition-all duration-200 hover:shadow-[0_14px_34px_-14px_rgba(56,189,248,0.9)] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:brightness-95"
         >
           <span
             aria-hidden

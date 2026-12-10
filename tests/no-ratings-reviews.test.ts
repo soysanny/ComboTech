@@ -5,10 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Product } from "../src/features/products/types";
 
-const root = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const srcDir = path.join(root, "src");
 const productPattern =
   /\b(StarRating|aggregateRating|ReviewForm|ReviewList|ReviewCard|useReviews|reviewService|Write a review|No reviews yet)\b/i;

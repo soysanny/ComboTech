@@ -8,10 +8,7 @@ export default function Loading() {
       className="flex min-h-dvh flex-col items-center justify-center gap-4"
     >
       <div className="relative">
-        <Loader2
-          className="text-primary size-10 animate-spin"
-          aria-hidden
-        />
+        <Loader2 className="text-primary size-10 animate-spin" aria-hidden />
       </div>
       <p className="text-muted-foreground animate-pulse text-sm font-medium">
         Loading…

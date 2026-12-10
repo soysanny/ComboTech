@@ -1,11 +1,6 @@
 /** Subject categories used to route "Contact us" inquiries. */
 export type ContactSubject =
-  | "general"
-  | "order"
-  | "product"
-  | "payment"
-  | "support"
-  | "other";
+  "general" | "order" | "product" | "payment" | "support" | "other";
 
 export interface ContactInput {
   name: string;

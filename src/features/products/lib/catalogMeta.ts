@@ -261,7 +261,9 @@ export function findCatalogReviewRecords(product: Product): string[] {
   const issues: string[] = [];
   const brand = resolveBrand(product.brand);
   if (brand.placeholder) {
-    issues.push(`brand "${product.brand}" is a component type, not a manufacturer`);
+    issues.push(
+      `brand "${product.brand}" is a component type, not a manufacturer`,
+    );
   } else if (!brand.known) {
     issues.push(`unknown brand "${product.brand}"`);
   }

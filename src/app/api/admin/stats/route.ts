@@ -32,7 +32,20 @@ export async function GET(request: Request) {
     monthlyMap.set(key, entry);
   }
 
-  const monthOrder = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthOrder = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
   const monthlySales = monthOrder
     .filter((m) => monthlyMap.has(m))
     .map((month) => ({ month, ...monthlyMap.get(month)! }));
@@ -50,7 +63,9 @@ export async function GET(request: Request) {
   const stats: AdminStats = {
     totalRevenue,
     totalOrders: orders.length,
-    totalCustomers: (await getCollection<UserRecord>("users")).filter((u) => u.role === "user").length,
+    totalCustomers: (await getCollection<UserRecord>("users")).filter(
+      (u) => u.role === "user",
+    ).length,
     totalProducts: products.length,
     monthlySales,
     bestSellers,

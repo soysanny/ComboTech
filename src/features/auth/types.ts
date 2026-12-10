@@ -9,5 +9,4 @@ export interface LoginInput {
 
 export interface AuthResponse {
   user: AuthUser;
-  token: string;
 }

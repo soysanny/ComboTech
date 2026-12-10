@@ -100,7 +100,10 @@ export function scoreProductSearch(
   const compactQuery = compactText(normalizedQuery);
   const codes = [product.productCode, product.modelKey, product.slug]
     .filter((value): value is string => Boolean(value?.trim()))
-    .map((value) => ({ raw: normalizeText(value), compact: compactText(value) }));
+    .map((value) => ({
+      raw: normalizeText(value),
+      compact: compactText(value),
+    }));
 
   if (codes.some((code) => code.raw === normalizedQuery)) {
     return { score: 1000, exact: true };
@@ -153,9 +156,7 @@ export function scoreProductSearch(
     return { score: 300, exact: false };
   }
 
-  const haystack = searchableValues(product)
-    .map(normalizeText)
-    .join(" ");
+  const haystack = searchableValues(product).map(normalizeText).join(" ");
   if (tokens.every((token) => haystack.includes(token))) {
     return { score: 150, exact: false };
   }
@@ -232,23 +233,23 @@ function hasDriveType(product: Product, type: "ssd" | "hdd"): boolean {
   return combined.includes(type);
 }
 
-function matchesBrand(product: Product, selected: string[] | undefined): boolean {
+function matchesBrand(
+  product: Product,
+  selected: string[] | undefined,
+): boolean {
   if (!selected || selected.length === 0) return true;
   const productBrand = resolveBrand(product.brandId ?? product.brand).id;
-  return selected.some(
-    (value) => resolveBrand(value).id === productBrand,
-  );
+  return selected.some((value) => resolveBrand(value).id === productBrand);
 }
 
-function matchesSeries(product: Product, selected: string[] | undefined): boolean {
+function matchesSeries(
+  product: Product,
+  selected: string[] | undefined,
+): boolean {
   if (!selected || selected.length === 0) return true;
   const productSeries =
-    product.seriesId ??
-    resolveSeries(product.series, product.brand).id ??
-    "";
-  return selected.some(
-    (value) => slugifyCatalogValue(value) === productSeries,
-  );
+    product.seriesId ?? resolveSeries(product.series, product.brand).id ?? "";
+  return selected.some((value) => slugifyCatalogValue(value) === productSeries);
 }
 
 /** True when a single sellable variant satisfies every active filter group. */
@@ -268,10 +269,16 @@ export function matchesVariantFilters(
   if (filters.modelKey && product.modelKey !== filters.modelKey) {
     return false;
   }
-  if (typeof filters.minPrice === "number" && product.price < filters.minPrice) {
+  if (
+    typeof filters.minPrice === "number" &&
+    product.price < filters.minPrice
+  ) {
     return false;
   }
-  if (typeof filters.maxPrice === "number" && product.price > filters.maxPrice) {
+  if (
+    typeof filters.maxPrice === "number" &&
+    product.price > filters.maxPrice
+  ) {
     return false;
   }
   if (filters.inStockOnly && product.stock <= 0) return false;
@@ -308,9 +315,7 @@ function compareBySort(
       return b.soldCount - a.soldCount;
     case "newest":
     default:
-      return (
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      );
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   }
 }
 
@@ -435,9 +440,7 @@ export function queryProducts(
   const end = all ? total : start + pageSize;
 
   return {
-    data: groups
-      .slice(start, end)
-      .map((group) => group.representative),
+    data: groups.slice(start, end).map((group) => group.representative),
     page,
     pageSize,
     total,

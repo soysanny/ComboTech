@@ -17,20 +17,14 @@ function csv(params: URLSearchParams, key: string): string[] {
     .filter(Boolean);
 }
 
-function numberParam(
-  params: URLSearchParams,
-  key: string,
-): number | undefined {
+function numberParam(params: URLSearchParams, key: string): number | undefined {
   const raw = params.get(key);
   if (raw === null || raw.trim() === "") return undefined;
   const value = Number(raw);
   return Number.isFinite(value) ? value : undefined;
 }
 
-function positiveInt(
-  params: URLSearchParams,
-  key: string,
-): number | undefined {
+function positiveInt(params: URLSearchParams, key: string): number | undefined {
   const value = numberParam(params, key);
   return value !== undefined && value > 0 ? Math.floor(value) : undefined;
 }
@@ -61,8 +55,7 @@ export async function GET(request: Request) {
     isFeatured: searchParams.get("isFeatured") === "true",
     isNewArrival: searchParams.get("isNewArrival") === "true",
     isBestSeller: searchParams.get("isBestSeller") === "true",
-    sort:
-      (searchParams.get("sort") as ProductSortOption | null) ?? "newest",
+    sort: (searchParams.get("sort") as ProductSortOption | null) ?? "newest",
     page: positiveInt(searchParams, "page") ?? 1,
     pageSize: positiveInt(searchParams, "pageSize") ?? 24,
     all: searchParams.get("all") === "true",

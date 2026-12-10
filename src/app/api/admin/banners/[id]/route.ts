@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCollection, saveCollection } from "@/lib/db";
 import { getAuth, unauthorized } from "@/lib/auth";
+import { readJsonBody } from "@/lib/http";
 import { bannerUpdateSchema } from "@/features/banners/validation";
 import type { Banner } from "@/features/admin/types";
 
@@ -12,7 +13,10 @@ export async function PUT(
   if (!auth || auth.role !== "admin") return unauthorized();
 
   const { id } = await params;
-  const parsed = bannerUpdateSchema.safeParse(await request.json());
+  const json = await readJsonBody(request);
+  if (!json.ok) return json.response;
+
+  const parsed = bannerUpdateSchema.safeParse(json.data);
   if (!parsed.success) {
     return NextResponse.json(
       { message: "Invalid banner data", issues: parsed.error.issues },

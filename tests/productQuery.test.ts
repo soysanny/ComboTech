@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { queryProducts, scoreProductSearch } from "../src/features/products/lib/productQuery";
+import {
+  queryProducts,
+  scoreProductSearch,
+} from "../src/features/products/lib/productQuery";
 import type { Product } from "../src/features/products/types";
 
 const baseProduct: Product = {
@@ -49,12 +52,19 @@ test("exact model/SKU matches rank ahead of broad text matches", () => {
   });
 
   assert.equal(result.data[0]?.id, "exact");
-  assert.ok(scoreProductSearch(exact, "L001-B1503CVA1").score > scoreProductSearch(broad, "L001-B1503CVA1").score);
+  assert.ok(
+    scoreProductSearch(exact, "L001-B1503CVA1").score >
+      scoreProductSearch(broad, "L001-B1503CVA1").score,
+  );
 });
 
 test("capitalization and surrounding whitespace produce equivalent results", () => {
   const first = product({ id: "first", name: "Lenovo IdeaPad Slim 5" });
-  const second = product({ id: "second", name: "Dell Inspiron 3530", brand: "DELL" });
+  const second = product({
+    id: "second",
+    name: "Dell Inspiron 3530",
+    brand: "DELL",
+  });
 
   const normalized = queryProducts([first, second], {
     search: "   lEnOvO   iDeApAd   ",
@@ -65,7 +75,10 @@ test("capitalization and surrounding whitespace produce equivalent results", () 
     normalized.data.map((item) => item.id),
     compact.data.map((item) => item.id),
   );
-  assert.deepEqual(normalized.data.map((item) => item.id), ["first"]);
+  assert.deepEqual(
+    normalized.data.map((item) => item.id),
+    ["first"],
+  );
 });
 
 test("searching a brand and selecting the same brand keeps assigned products", () => {
@@ -77,7 +90,10 @@ test("searching a brand and selecting the same brand keeps assigned products", (
     brands: ["ASUS"],
   });
 
-  assert.deepEqual(result.data.map((item) => item.id), ["asus"]);
+  assert.deepEqual(
+    result.data.map((item) => item.id),
+    ["asus"],
+  );
 });
 
 test("a newer brand-only search replaces a conflicting brand selection", () => {
@@ -89,7 +105,10 @@ test("a newer brand-only search replaces a conflicting brand selection", () => {
     brands: ["ASUS"],
   });
 
-  assert.deepEqual(result.data.map((item) => item.id), ["apple"]);
+  assert.deepEqual(
+    result.data.map((item) => item.id),
+    ["apple"],
+  );
 });
 
 test("brand-only phrases match the brand without appearing in the title", () => {
@@ -98,7 +117,10 @@ test("brand-only phrases match the brand without appearing in the title", () => 
 
   const result = queryProducts([apple, asus], { search: "Apple brand" });
 
-  assert.deepEqual(result.data.map((item) => item.id), ["apple"]);
+  assert.deepEqual(
+    result.data.map((item) => item.id),
+    ["apple"],
+  );
   assert.ok(scoreProductSearch(apple, "Apple brand").score > 0);
   assert.equal(scoreProductSearch(asus, "Apple brand").score, 0);
 });
@@ -112,7 +134,10 @@ test("a legacy multi-brand query keeps only the last brand", () => {
     brands: ["ASUS", "DELL"],
   });
 
-  assert.deepEqual(result.data.map((item) => item.id), ["dell"]);
+  assert.deepEqual(
+    result.data.map((item) => item.id),
+    ["dell"],
+  );
 });
 
 test("each result has a configuration that matches the RAM filter", () => {
@@ -193,7 +218,10 @@ test("specification text is searchable", () => {
     { search: "16GB" },
   );
 
-  assert.deepEqual(result.data.map((item) => item.id), ["ram"]);
+  assert.deepEqual(
+    result.data.map((item) => item.id),
+    ["ram"],
+  );
 });
 
 test("price sorting keeps filtered results and orders by current price", () => {
@@ -211,12 +239,10 @@ test("price sorting keeps filtered results and orders by current price", () => {
     sort: "price_asc",
   });
 
-  assert.deepEqual(result.data.map((item) => item.id), [
-    "excluded",
-    "cheap",
-    "middle",
-    "expensive",
-  ]);
+  assert.deepEqual(
+    result.data.map((item) => item.id),
+    ["excluded", "cheap", "middle", "expensive"],
+  );
 });
 
 test("an impossible combination returns no unrelated products", () => {

@@ -15,9 +15,10 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
+    "db:baseline": "prisma migrate resolve --applied 20260101000000_init",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
-    "test": "node --import tsx --test tests/productQuery.test.ts tests/catalogState.test.ts tests/no-wishlist.test.ts tests/no-ratings-reviews.test.ts tests/product-images.test.ts"
+    "test": "node --import tsx --test tests/productQuery.test.ts tests/catalogState.test.ts tests/no-wishlist.test.ts tests/no-ratings-reviews.test.ts tests/product-images.test.ts tests/password.test.ts tests/authToken.test.ts tests/rateLimit.test.ts"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

@@ -5,18 +5,22 @@ import type { UserRole } from "@/types/common";
  * Single role-based route-guard enforcement point for the role-scoped route
  * groups.
  *
- * NOTE ON LOCATION: Next.js now executes this logic from `src/proxy.ts`
- * (or the project root) — never from inside `app/`.
+ * NOTE ON LOCATION: Next.js executes this logic from `src/proxy.ts` (or the
+ * project root) — never from inside `app/`.
  *
- * The session role is read from a cookie (`svc_session`) so it is available on
- * the edge. The auth flow (later milestone) writes this cookie alongside the
- * persisted Redux session; proxy never reads client-only localStorage.
+ * The session is read from the httpOnly, HMAC-signed `token` cookie (the same
+ * JWT the API routes verify). The signature is checked here with Web Crypto so
+ * this file stays runnable in the edge runtime, and a client cannot forge a
+ * role by editing an unsigned cookie.
  */
 
-const SESSION_COOKIE = "svc_session";
+const TOKEN_COOKIE = "token";
+const DEV_FALLBACK_SECRET = "svc-store-dev-secret-key-change-in-production";
 
-interface SessionCookie {
+interface TokenPayload {
+  userId: string;
   role: UserRole;
+  exp: number;
 }
 
 /** Route prefixes that require a specific role. */
@@ -30,15 +34,63 @@ const ROLE_PREFIXES: { prefix: string; role: UserRole }[] = [
  */
 const AUTH_PREFIXES = ["/login"];
 
-function readSession(request: NextRequest): SessionCookie | null {
-  const raw = request.cookies.get(SESSION_COOKIE)?.value;
-  if (!raw) return null;
+function getSecret(): string | null {
+  const secret = process.env.AUTH_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") return null;
+  return DEV_FALLBACK_SECRET;
+}
+
+function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> {
+  let base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padding = base64.length % 4;
+  if (padding) base64 += "=".repeat(4 - padding);
+  const binary = atob(base64);
+  const bytes = new Uint8Array(new ArrayBuffer(binary.length));
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+async function readSession(
+  token: string | undefined,
+): Promise<TokenPayload | null> {
+  if (!token) return null;
+  const secret = getSecret();
+  if (!secret) return null;
+
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const [header, payload, signature] = parts;
+
   try {
-    const parsed = JSON.parse(raw) as Partial<SessionCookie>;
-    if (parsed.role === "admin" || parsed.role === "user") {
-      return { role: parsed.role };
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"],
+    );
+    const valid = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      base64UrlToBytes(signature),
+      new TextEncoder().encode(`${header}.${payload}`),
+    );
+    if (!valid) return null;
+
+    const decoded = JSON.parse(
+      new TextDecoder().decode(base64UrlToBytes(payload)),
+    ) as Partial<TokenPayload>;
+
+    if (typeof decoded.exp !== "number" || decoded.exp < Date.now()) {
+      return null;
     }
-    return null;
+    if (typeof decoded.userId !== "string") return null;
+    if (decoded.role !== "admin" && decoded.role !== "user") return null;
+
+    return { userId: decoded.userId, role: decoded.role, exp: decoded.exp };
   } catch {
     return null;
   }
@@ -50,9 +102,9 @@ function startsWithAny(pathname: string, prefixes: string[]): boolean {
   );
 }
 
-export function proxy(request: NextRequest): NextResponse {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
-  const session = readSession(request);
+  const session = await readSession(request.cookies.get(TOKEN_COOKIE)?.value);
 
   // 1) Role-scoped portals (admin).
   for (const { prefix, role } of ROLE_PREFIXES) {

@@ -27,7 +27,7 @@ function FilterChip({ label, value, onRemove }: FilterChipProps) {
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${label.toLowerCase()} filter`}
-        className="text-muted-foreground hover:text-foreground hover:bg-[var(--hover-bg)] inline-flex size-5 items-center justify-center rounded-full transition-colors"
+        className="text-muted-foreground hover:text-foreground inline-flex size-5 items-center justify-center rounded-full transition-colors hover:bg-[var(--hover-bg)]"
       >
         <X className="size-3" />
       </button>
@@ -41,7 +41,9 @@ export function CatalogFilterChips({
   onClear,
   onClearAll,
 }: CatalogFilterChipsProps) {
-  const brand = state.brands[0] ? resolveBrand(state.brands[0]).name : undefined;
+  const brand = state.brands[0]
+    ? resolveBrand(state.brands[0]).name
+    : undefined;
   const category = state.category
     ? CATEGORY_BY_SLUG.get(state.category)?.name
     : undefined;

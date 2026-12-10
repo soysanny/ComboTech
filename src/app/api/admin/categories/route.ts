@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCollection, saveCollection, paginate } from "@/lib/db";
 import { getAuth, unauthorized } from "@/lib/auth";
+import { readJsonBody } from "@/lib/http";
 import type { Category, Product } from "@/features/products/types";
 
 export async function GET(request: Request) {
@@ -29,7 +30,9 @@ export async function POST(request: Request) {
   const auth = await getAuth(request);
   if (!auth || auth.role !== "admin") return unauthorized();
 
-  const body = (await request.json()) as Omit<Category, "id">;
+  const json = await readJsonBody<Omit<Category, "id">>(request);
+  if (!json.ok) return json.response;
+  const body = json.data;
   const newCategory: Category = {
     ...body,
     id: `cat-${Date.now()}`,

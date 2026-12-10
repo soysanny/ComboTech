@@ -26,7 +26,10 @@ export interface ParseResult {
 }
 
 function normalizeKey(key: string): string {
-  return key.trim().toLowerCase().replace(/[\s_-]+/g, "");
+  return key
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, "");
 }
 
 /** Minimal RFC-4180-ish CSV parser supporting quoted fields and escaped quotes. */
@@ -79,8 +82,8 @@ function parseCsvRows(text: string): string[][] {
 function parseCsv(text: string): Record<string, string>[] {
   const rows = parseCsvRows(text.replace(/^\uFEFF/, ""));
   if (rows.length === 0) return [];
-  const headers = rows[0].map((header, index) =>
-    normalizeKey(header) || `col${index}`,
+  const headers = rows[0].map(
+    (header, index) => normalizeKey(header) || `col${index}`,
   );
 
   return rows.slice(1).map((cells) => {
@@ -103,10 +106,7 @@ function flatten(record: Record<string, unknown>): Record<string, unknown> {
   return flat;
 }
 
-function pick(
-  record: Record<string, unknown>,
-  ...keys: string[]
-): unknown {
+function pick(record: Record<string, unknown>, ...keys: string[]): unknown {
   for (const key of keys) {
     if (record[key] !== undefined && record[key] !== "") return record[key];
     const target = normalizeKey(key);
@@ -125,7 +125,8 @@ function pick(
 
 function asString(value: unknown): string {
   if (value === undefined || value === null) return "";
-  if (Array.isArray(value)) return value.map(asString).filter(Boolean).join("|");
+  if (Array.isArray(value))
+    return value.map(asString).filter(Boolean).join("|");
   return String(value).trim();
 }
 
@@ -173,9 +174,7 @@ function toProductInput(
 
   const images = asList(pick(flat, "images", "gallery", "imageurls"));
   const thumbnail =
-    asString(pick(flat, "thumbnail", "image", "imageurl")) ||
-    images[0] ||
-    "";
+    asString(pick(flat, "thumbnail", "image", "imageurl")) || images[0] || "";
   if (!thumbnail) return `Missing thumbnail/image for "${name}"`;
   if (images.length === 0) images.push(thumbnail);
 

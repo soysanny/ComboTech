@@ -20,7 +20,10 @@ export function RevenueLineChart({ data }: RevenueLineChartProps) {
   return (
     <div className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
+        <LineChart
+          data={data}
+          margin={{ top: 8, right: 16, bottom: 8, left: 0 }}
+        >
           <defs>
             <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.3} />
@@ -46,9 +49,9 @@ export function RevenueLineChart({ data }: RevenueLineChartProps) {
               borderColor: "var(--border)",
               borderRadius: "0.75rem",
             }}
-            formatter={(value?: number | string | readonly (number | string)[]) =>
-              formatCurrency(typeof value === "number" ? value : 0, "USD")
-            }
+            formatter={(
+              value?: number | string | readonly (number | string)[],
+            ) => formatCurrency(typeof value === "number" ? value : 0, "USD")}
           />
           <Line
             type="monotone"

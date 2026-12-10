@@ -5,10 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Product } from "../src/features/products/types";
 
-const root = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const products = JSON.parse(
   readFileSync(path.join(root, "data", "products.json"), "utf-8"),
 ) as Product[];

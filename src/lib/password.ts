@@ -21,7 +21,16 @@ export function verifyPassword(password: string, stored: string): boolean {
   if (!stored) return false;
   const [scheme, saltHex, hashHex] = stored.split("$");
   if (scheme !== SCHEME || !saltHex || !hashHex) return false;
+  // Reject non-hex or empty components: an invalid digest decodes to a
+  // zero-length buffer and would otherwise verify against any password.
+  if (!/^[0-9a-f]+$/i.test(saltHex) || !/^[0-9a-f]+$/i.test(hashHex)) {
+    return false;
+  }
+  const salt = Buffer.from(saltHex, "hex");
   const expected = Buffer.from(hashHex, "hex");
-  const derived = scryptSync(password, Buffer.from(saltHex, "hex"), expected.length);
-  return expected.length === derived.length && timingSafeEqual(expected, derived);
+  if (salt.length === 0 || expected.length === 0) return false;
+  const derived = scryptSync(password, salt, expected.length);
+  return (
+    expected.length === derived.length && timingSafeEqual(expected, derived)
+  );
 }
