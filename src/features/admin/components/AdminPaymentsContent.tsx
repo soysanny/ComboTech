@@ -39,7 +39,11 @@ export function AdminPaymentsContent() {
 
   const columns: DataTableColumn<PaymentRow>[] = [
     { key: "id", header: "Payment ID", render: (row) => row.id.toUpperCase() },
-    { key: "orderId", header: "Order ID", render: (row) => row.orderId.toUpperCase() },
+    {
+      key: "orderId",
+      header: "Order ID",
+      render: (row) => row.orderId.toUpperCase(),
+    },
     { key: "method", header: "Method", render: (row) => row.method },
     {
       key: "amount",
@@ -49,7 +53,9 @@ export function AdminPaymentsContent() {
     {
       key: "status",
       header: "Status",
-      render: (row) => <Badge variant={statusBadgeVariant(row.status)}>{row.status}</Badge>,
+      render: (row) => (
+        <Badge variant={statusBadgeVariant(row.status)}>{row.status}</Badge>
+      ),
     },
     {
       key: "createdAt",
@@ -75,7 +81,11 @@ export function AdminPaymentsContent() {
       description="Monitor transactions and payment statuses."
     >
       <div className="flex justify-end">
-        <Button variant="outline" onClick={handleExport} disabled={payments.length === 0}>
+        <Button
+          variant="outline"
+          onClick={handleExport}
+          disabled={payments.length === 0}
+        >
           <Download className="mr-1.5 size-4" />
           Export CSV
         </Button>
@@ -87,7 +97,9 @@ export function AdminPaymentsContent() {
         <EmptyState
           title="Failed to load payments"
           description={error?.message ?? "Something went wrong."}
-          action={<Button onClick={() => window.location.reload()}>Try again</Button>}
+          action={
+            <Button onClick={() => window.location.reload()}>Try again</Button>
+          }
         />
       ) : (
         <>

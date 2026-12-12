@@ -15,7 +15,6 @@ import {
   REHYDRATE,
 } from "redux-persist";
 import type { WebStorage } from "redux-persist/lib/types";
-import { setAuthTokenAccessor } from "@/services/api/axiosInstance";
 import authReducer from "./slices/authSlice";
 import themeReducer from "./slices/themeSlice";
 
@@ -59,7 +58,9 @@ export type RootState = ReturnType<typeof rootReducer>;
 const persistedReducer = persistReducer(
   {
     key: "svc-store-root",
-    version: 1,
+    // v3: add the owner flag (isSuperAdmin) to the persisted session.
+    // v2: the JWT is no longer stored client-side.
+    version: 3,
     storage,
     // Persist ONLY client/UI state, per the state-ownership rule.
     whitelist: ["auth", "theme"],
@@ -78,10 +79,6 @@ export const store = configureStore({
 });
 
 export const persistor = persistStore(store);
-
-// Let the shared Axios instance read the latest auth token without importing
-// the store (keeps the services layer store-agnostic).
-setAuthTokenAccessor(() => store.getState().auth.token);
 
 export type AppDispatch = typeof store.dispatch;
 export type AppThunk<ReturnType = void> = ThunkAction<

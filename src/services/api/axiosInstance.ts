@@ -1,43 +1,21 @@
-import axios, {
-  AxiosError,
-  type AxiosInstance,
-  type InternalAxiosRequestConfig,
-} from "axios";
+import axios, { AxiosError, type AxiosInstance } from "axios";
 import type { ApiError } from "@/types/common";
 import { API_BASE_URL } from "./endpoints";
 
 /**
  * Shared Axios instance. All API access flows through this — UI components must
  * never import axios directly.
+ *
+ * Authentication is carried by the httpOnly `token` cookie issued at login, so
+ * same-origin requests are authorized automatically and no JWT is ever read
+ * from client storage.
  */
-
-let authTokenAccessor: () => string | null = () => null;
-
-/**
- * Register a function that returns the current auth token. Wired up once from
- * the Redux store bootstrap so the request interceptor can read the latest
- * token without importing the store here (keeps services store-agnostic).
- */
-export function setAuthTokenAccessor(accessor: () => string | null): void {
-  authTokenAccessor = accessor;
-}
 
 export const axiosInstance: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
   timeout: 15000,
   headers: { "Content-Type": "application/json" },
 });
-
-axiosInstance.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    const token = authTokenAccessor();
-    if (token) {
-      config.headers.set("Authorization", `Bearer ${token}`);
-    }
-    return config;
-  },
-  (error: unknown) => Promise.reject(normalizeError(error)),
-);
 
 axiosInstance.interceptors.response.use(
   (response) => response,
@@ -46,13 +24,18 @@ axiosInstance.interceptors.response.use(
 
 interface AxiosLikeError extends Error {
   isAxiosError?: boolean;
-  response?: { status?: number; data?: Partial<ApiError> & Record<string, unknown> };
+  response?: {
+    status?: number;
+    data?: Partial<ApiError> & Record<string, unknown>;
+  };
   config?: unknown;
   code?: string;
 }
 
 function isAxiosLikeError(error: unknown): error is AxiosLikeError {
-  return error instanceof Error && (error as AxiosLikeError).isAxiosError === true;
+  return (
+    error instanceof Error && (error as AxiosLikeError).isAxiosError === true
+  );
 }
 
 /** Normalize any thrown value into the app-wide {@link ApiError} shape. */

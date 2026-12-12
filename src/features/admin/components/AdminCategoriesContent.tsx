@@ -34,7 +34,10 @@ export function AdminCategoriesContent() {
   const [editing, setEditing] = useState<Category | undefined>(undefined);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const { data, isLoading, isError, error } = useAdminCategories(page, pageSize);
+  const { data, isLoading, isError, error } = useAdminCategories(
+    page,
+    pageSize,
+  );
   const create = useCreateCategory();
   const update = useUpdateCategory();
   const remove = useDeleteCategory();
@@ -96,7 +99,10 @@ export function AdminCategoriesContent() {
       slug: formData.slug as ProductCategorySlug,
     };
     if (editing) {
-      update.mutate({ id: editing.id, input: payload }, { onSuccess: () => setDialogOpen(false) });
+      update.mutate(
+        { id: editing.id, input: payload },
+        { onSuccess: () => setDialogOpen(false) },
+      );
     } else {
       create.mutate(payload, { onSuccess: () => setDialogOpen(false) });
     }
@@ -136,7 +142,9 @@ export function AdminCategoriesContent() {
         <EmptyState
           title="Failed to load categories"
           description={error?.message ?? "Something went wrong."}
-          action={<Button onClick={() => window.location.reload()}>Try again</Button>}
+          action={
+            <Button onClick={() => window.location.reload()}>Try again</Button>
+          }
         />
       ) : (
         <>
@@ -159,7 +167,9 @@ export function AdminCategoriesContent() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing ? "Edit category" : "Add category"}</DialogTitle>
+            <DialogTitle>
+              {editing ? "Edit category" : "Add category"}
+            </DialogTitle>
           </DialogHeader>
           <CategoryForm
             initialValue={editing}

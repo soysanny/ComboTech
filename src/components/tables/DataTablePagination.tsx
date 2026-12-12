@@ -43,7 +43,15 @@ export function DataTablePagination({
         totalPages,
       );
     } else {
-      pages.push(1, "ellipsis", page - 1, page, page + 1, "ellipsis", totalPages);
+      pages.push(
+        1,
+        "ellipsis",
+        page - 1,
+        page,
+        page + 1,
+        "ellipsis",
+        totalPages,
+      );
     }
     return pages;
   };
@@ -56,9 +64,9 @@ export function DataTablePagination({
       )}
     >
       <p className="text-muted-foreground text-sm">
-        Showing <span className="font-medium text-foreground">{start}</span>–
-        <span className="font-medium text-foreground">{end}</span> of{" "}
-        <span className="font-medium text-foreground">{total}</span>
+        Showing <span className="text-foreground font-medium">{start}</span>–
+        <span className="text-foreground font-medium">{end}</span> of{" "}
+        <span className="text-foreground font-medium">{total}</span>
       </p>
 
       <nav aria-label="Pagination" className="flex items-center gap-1">
@@ -76,7 +84,7 @@ export function DataTablePagination({
           item === "ellipsis" ? (
             <span
               key={`ellipsis-${index}`}
-              className="flex size-8 items-center justify-center text-sm text-muted-foreground"
+              className="text-muted-foreground flex size-8 items-center justify-center text-sm"
             >
               …
             </span>

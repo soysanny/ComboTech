@@ -8,7 +8,7 @@ export function Skeleton({ className, ...props }: SkeletonProps) {
     <div
       aria-hidden
       className={cn(
-        "animate-shimmer rounded-md bg-gradient-to-r from-muted via-muted-foreground/15 to-muted bg-[length:200%_100%]",
+        "animate-shimmer from-muted via-muted-foreground/15 to-muted rounded-md bg-gradient-to-r bg-[length:200%_100%]",
         className,
       )}
       {...props}

@@ -67,7 +67,9 @@ export function AdminCustomersContent() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setBlocked.mutate({ id: row.id, blocked: !row.blocked })}
+          onClick={() =>
+            setBlocked.mutate({ id: row.id, blocked: !row.blocked })
+          }
           disabled={setBlocked.isPending}
         >
           {row.blocked ? (
@@ -103,7 +105,9 @@ export function AdminCustomersContent() {
         <EmptyState
           title="Failed to load customers"
           description={error?.message ?? "Something went wrong."}
-          action={<Button onClick={() => window.location.reload()}>Try again</Button>}
+          action={
+            <Button onClick={() => window.location.reload()}>Try again</Button>
+          }
         />
       ) : (
         <>

@@ -46,7 +46,11 @@ export interface CouponFormProps {
 }
 
 /** Admin coupon create/edit form. */
-export function CouponForm({ initialValue, onSubmit, loading }: CouponFormProps) {
+export function CouponForm({
+  initialValue,
+  onSubmit,
+  loading,
+}: CouponFormProps) {
   const {
     register,
     handleSubmit,
@@ -87,12 +91,22 @@ export function CouponForm({ initialValue, onSubmit, loading }: CouponFormProps)
         <div className="space-y-2">
           <Label htmlFor="code">Coupon code</Label>
           <Input id="code" {...register("code")} />
-          {errors.code && <p className="text-destructive text-xs">{errors.code.message}</p>}
+          {errors.code && (
+            <p className="text-destructive text-xs">{errors.code.message}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="expiryDate">Expiry date</Label>
-          <Input id="expiryDate" type="datetime-local" {...register("expiryDate")} />
-          {errors.expiryDate && <p className="text-destructive text-xs">{errors.expiryDate.message}</p>}
+          <Input
+            id="expiryDate"
+            type="datetime-local"
+            {...register("expiryDate")}
+          />
+          {errors.expiryDate && (
+            <p className="text-destructive text-xs">
+              {errors.expiryDate.message}
+            </p>
+          )}
         </div>
       </div>
 
@@ -106,7 +120,9 @@ export function CouponForm({ initialValue, onSubmit, loading }: CouponFormProps)
           <Label>Discount type</Label>
           <Select
             value={discountType}
-            onValueChange={(value) => setValue("discountType", value as "percentage" | "amount")}
+            onValueChange={(value) =>
+              setValue("discountType", value as "percentage" | "amount")
+            }
           >
             <SelectTrigger>
               <SelectValue />
@@ -119,20 +135,38 @@ export function CouponForm({ initialValue, onSubmit, loading }: CouponFormProps)
         </div>
         <div className="space-y-2">
           <Label htmlFor="discountValue">Discount value</Label>
-          <Input id="discountValue" type="number" step="0.01" {...register("discountValue")} />
-          {errors.discountValue && <p className="text-destructive text-xs">{errors.discountValue.message}</p>}
+          <Input
+            id="discountValue"
+            type="number"
+            step="0.01"
+            {...register("discountValue")}
+          />
+          {errors.discountValue && (
+            <p className="text-destructive text-xs">
+              {errors.discountValue.message}
+            </p>
+          )}
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="minSpend">Minimum spend</Label>
-          <Input id="minSpend" type="number" step="0.01" {...register("minSpend")} />
+          <Input
+            id="minSpend"
+            type="number"
+            step="0.01"
+            {...register("minSpend")}
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="usageLimit">Usage limit</Label>
           <Input id="usageLimit" type="number" {...register("usageLimit")} />
-          {errors.usageLimit && <p className="text-destructive text-xs">{errors.usageLimit.message}</p>}
+          {errors.usageLimit && (
+            <p className="text-destructive text-xs">
+              {errors.usageLimit.message}
+            </p>
+          )}
         </div>
       </div>
 
@@ -142,12 +176,18 @@ export function CouponForm({ initialValue, onSubmit, loading }: CouponFormProps)
           checked={active}
           onCheckedChange={(checked) => setValue("active", checked)}
         />
-        <Label htmlFor="active" className="cursor-pointer">Active</Label>
+        <Label htmlFor="active" className="cursor-pointer">
+          Active
+        </Label>
       </div>
 
       <div className="flex justify-end pt-2">
         <Button type="submit" disabled={loading}>
-          {loading ? "Saving..." : initialValue ? "Update coupon" : "Create coupon"}
+          {loading
+            ? "Saving..."
+            : initialValue
+              ? "Update coupon"
+              : "Create coupon"}
         </Button>
       </div>
     </form>

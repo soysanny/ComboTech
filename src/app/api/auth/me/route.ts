@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCollection } from "@/lib/db";
 import { getAuth, unauthorized } from "@/lib/auth";
+import { isSuperAdminEmail } from "@/lib/roles";
 import type { AuthUser } from "@/redux/slices/authSlice";
 
 interface UserRecord extends AuthUser {
@@ -25,5 +26,6 @@ export async function GET(request: Request) {
     address: user.address,
     role: user.role,
     avatarUrl: user.avatarUrl,
+    isSuperAdmin: isSuperAdminEmail(user.email),
   });
 }

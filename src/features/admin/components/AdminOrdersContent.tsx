@@ -145,7 +145,9 @@ export function AdminOrdersContent() {
         <EmptyState
           title="Failed to load orders"
           description={error?.message ?? "Something went wrong."}
-          action={<Button onClick={() => window.location.reload()}>Try again</Button>}
+          action={
+            <Button onClick={() => window.location.reload()}>Try again</Button>
+          }
         />
       ) : (
         <>
@@ -165,7 +167,10 @@ export function AdminOrdersContent() {
         </>
       )}
 
-      <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
+      <Dialog
+        open={!!selectedOrder}
+        onOpenChange={() => setSelectedOrder(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Update order status</DialogTitle>

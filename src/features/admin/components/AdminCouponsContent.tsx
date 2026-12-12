@@ -60,8 +60,13 @@ export function AdminCouponsContent() {
       header: "Code",
       render: (row) => <span className="font-semibold">{row.code}</span>,
     },
-    { key: "discount", header: "Discount", render: (row) =>
-      row.discountType === "percentage" ? `${row.discountValue}%` : `$${row.discountValue}`
+    {
+      key: "discount",
+      header: "Discount",
+      render: (row) =>
+        row.discountType === "percentage"
+          ? `${row.discountValue}%`
+          : `$${row.discountValue}`,
     },
     {
       key: "usage",
@@ -77,7 +82,11 @@ export function AdminCouponsContent() {
       key: "active",
       header: "Status",
       render: (row) =>
-        row.active ? <Badge variant="default">Active</Badge> : <Badge variant="secondary">Inactive</Badge>,
+        row.active ? (
+          <Badge variant="default">Active</Badge>
+        ) : (
+          <Badge variant="secondary">Inactive</Badge>
+        ),
     },
     {
       key: "actions",
@@ -111,7 +120,10 @@ export function AdminCouponsContent() {
 
   const handleSubmit = (formData: CouponFormData) => {
     if (editing) {
-      update.mutate({ id: editing.id, input: formData }, { onSuccess: () => setDialogOpen(false) });
+      update.mutate(
+        { id: editing.id, input: formData },
+        { onSuccess: () => setDialogOpen(false) },
+      );
     } else {
       create.mutate(formData, { onSuccess: () => setDialogOpen(false) });
     }
@@ -151,7 +163,9 @@ export function AdminCouponsContent() {
         <EmptyState
           title="Failed to load coupons"
           description={error?.message ?? "Something went wrong."}
-          action={<Button onClick={() => window.location.reload()}>Try again</Button>}
+          action={
+            <Button onClick={() => window.location.reload()}>Try again</Button>
+          }
         />
       ) : (
         <>

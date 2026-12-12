@@ -10,6 +10,9 @@ export const ENDPOINTS = {
     login: "/auth/login",
     logout: "/auth/logout",
     me: "/auth/me",
+    forgotPassword: "/auth/forgot-password",
+    resetPassword: "/auth/reset-password",
+    changePassword: "/auth/change-password",
   },
   products: {
     list: "/products",
@@ -22,11 +25,6 @@ export const ENDPOINTS = {
     list: "/categories",
     detail: (id: string) => `/categories/${id}`,
   },
-  reviews: {
-    list: (productId: string) => `/products/${productId}/reviews`,
-    create: (productId: string) => `/products/${productId}/reviews`,
-    detail: (id: string) => `/reviews/${id}`,
-  },
   contact: {
     submit: "/contact",
   },
@@ -36,6 +34,7 @@ export const ENDPOINTS = {
   admin: {
     stats: "/admin/stats",
     products: "/admin/products",
+    productsBulk: "/admin/products/bulk",
     product: (id: string) => `/admin/products/${id}`,
     categories: "/admin/categories",
     customers: "/admin/customers",
@@ -46,5 +45,8 @@ export const ENDPOINTS = {
     coupon: (id: string) => `/admin/coupons/${id}`,
     banners: "/admin/banners",
     logs: "/admin/logs",
+    admins: "/admin/admins",
+    adminAccount: (id: string) => `/admin/admins/${id}`,
+    adminReset: (id: string) => `/admin/admins/${id}/reset`,
   },
 } as const;

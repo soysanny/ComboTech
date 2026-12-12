@@ -2,12 +2,22 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Star, Eye, Phone, Scale, Gift } from "lucide-react";
+import { Eye, Phone, Scale } from "lucide-react";
 import type { Product } from "@/features/products/types";
 import { ROUTES } from "@/constants/routes";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { getProductImageSrc } from "@/features/products/lib/productImages";
+import { recordCatalogReturnTarget } from "@/features/products/lib/catalogNavigation";
+import { cn } from "@/lib/utils";
 
 export interface ProductCardProps {
   product: Product;
@@ -15,136 +25,312 @@ export interface ProductCardProps {
   onToggleCompare?: (id: string) => void;
 }
 
-interface SpecLine {
-  label: string;
-  value: string;
+type ImageStatus = "loading" | "loaded" | "error";
+
+/** One-line CPU / RAM / storage summary for the card. */
+function buildSpecLine(product: Product): string {
+  return [
+    product.specs.cpu,
+    product.specs.ram,
+    product.specs.ssd ?? product.specs.storage,
+  ]
+    .filter((value): value is string => Boolean(value?.trim()))
+    .join(" · ");
 }
 
-/** Build the compact spec rows shown on the card (CC Computer style). */
-function buildSpecLines(product: Product): SpecLine[] {
-  const { specs } = product;
-  const lines: SpecLine[] = [];
+interface Pricing {
+  price: number;
+  originalPrice?: number;
+  hasDiscount: boolean;
+  discountPercent: number;
+  showDiscountBadge: boolean;
+}
 
-  const push = (label: string, value?: string) => {
-    if (value && value.trim() && value.trim().toLowerCase() !== "no") {
-      lines.push({ label, value: value.trim() });
-    }
+function getPricing(product: Product): Pricing {
+  const price = Number.isFinite(product.price) ? product.price : 0;
+  const originalPrice =
+    typeof product.originalPrice === "number" &&
+    Number.isFinite(product.originalPrice)
+      ? product.originalPrice
+      : undefined;
+  const hasDiscount = originalPrice !== undefined && originalPrice > price;
+  const discountPercent = hasDiscount
+    ? Math.round(((originalPrice - price) / originalPrice) * 100)
+    : 0;
+
+  return {
+    price,
+    originalPrice,
+    hasDiscount,
+    discountPercent,
+    showDiscountBadge: hasDiscount && discountPercent >= 1,
   };
-
-  push("CPU", specs.cpu);
-  push("RAM", specs.ram);
-  push("SSD", specs.ssd ?? specs.storage);
-  push("Display", specs.display);
-  push("GPU", specs.gpu);
-  push("OS", specs.os);
-
-  const weightColor = [specs.weight, specs.color]
-    .filter((v) => v && v.trim())
-    .join(" | ");
-  push("Weight", weightColor);
-
-  return lines.slice(0, 7);
 }
 
-/** Storefront product card: thumbnail, price, dense specs, and free gifts. */
+function ProductImage({
+  src,
+  alt,
+  productName,
+}: {
+  src: string | null;
+  alt: string;
+  productName: string;
+}) {
+  const [status, setStatus] = useState<ImageStatus>(src ? "loading" : "error");
+
+  return (
+    <div className="relative flex h-full w-full items-center justify-center">
+      {status === "loading" && (
+        <span
+          aria-hidden
+          className="absolute inset-0 animate-pulse rounded-xl bg-[var(--hover-bg)]"
+        />
+      )}
+
+      {src && status !== "error" && (
+        // Product images are arbitrary remote/local URLs, so a plain img keeps
+        // them working without host allow-list changes.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt={alt}
+          className={cn(
+            "h-full w-full object-contain transition-opacity duration-300",
+            status === "loaded" ? "opacity-100" : "opacity-0",
+          )}
+          onLoad={() => setStatus("loaded")}
+          onError={() => setStatus("error")}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+        />
+      )}
+
+      {status === "error" && (
+        <div
+          role="img"
+          aria-label={`${productName} image coming soon`}
+          className="surface-inset flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl px-4 text-center"
+        >
+          <span className="text-muted-foreground inline-flex size-12 items-center justify-center rounded-full border border-[var(--surface-border)] bg-[var(--surface-bg)] text-lg font-bold">
+            {productName.charAt(0).toUpperCase()}
+          </span>
+          <span className="text-muted-foreground text-[11px] font-medium">
+            Image coming soon
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PriceBlock({
+  product,
+  pricing,
+  size = "card",
+}: {
+  product: Product;
+  pricing: Pricing;
+  size?: "card" | "dialog";
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-baseline gap-x-2 gap-y-0.5",
+        size === "card" ? "min-h-7 pt-3" : "",
+      )}
+    >
+      <span
+        className={cn(
+          "font-bold tracking-tight whitespace-nowrap tabular-nums",
+          size === "card" ? "text-xl" : "text-2xl",
+        )}
+      >
+        {formatCurrency(pricing.price, product.currency)}
+      </span>
+      {pricing.hasDiscount && (
+        <span
+          className={cn(
+            "text-muted-foreground whitespace-nowrap tabular-nums line-through",
+            size === "card" ? "text-xs sm:text-sm" : "text-base",
+          )}
+        >
+          {formatCurrency(pricing.originalPrice!, product.currency)}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function QuickViewDialog({
+  product,
+  onClose,
+}: {
+  product: Product;
+  onClose: () => void;
+}) {
+  const imageSrc = getProductImageSrc(product);
+  const pricing = getPricing(product);
+  const specLine = buildSpecLine(product);
+  const productHref = ROUTES.productDetail(product.id);
+  const rememberReturnPosition = () => recordCatalogReturnTarget(product.id);
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-bold tracking-tight">
+            {product.name}
+          </DialogTitle>
+          <DialogDescription>
+            {product.brand}
+            {product.series ? ` · ${product.series}` : ""}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="surface-inset relative aspect-square overflow-hidden rounded-xl p-4">
+            <ProductImage
+              key={imageSrc ?? "fallback"}
+              src={imageSrc}
+              alt={product.name}
+              productName={product.name}
+            />
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <PriceBlock product={product} pricing={pricing} size="dialog" />
+
+            {specLine && (
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                {specLine}
+              </p>
+            )}
+
+            <p className="text-muted-foreground line-clamp-5 text-sm leading-relaxed">
+              {product.description}
+            </p>
+
+            <div className="mt-auto flex flex-col gap-2">
+              <Button asChild>
+                <Link href={productHref} onClick={rememberReturnPosition}>
+                  View full details
+                </Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href={ROUTES.contact}>
+                  <Phone className="mr-1.5 size-4" />
+                  Contact to order
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Storefront product card in the M.Video layout: image, price, short specs. */
 export function ProductCard({
   product,
   isComparing,
   onToggleCompare,
 }: ProductCardProps) {
-  const [imageFailed, setImageFailed] = useState(false);
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
 
-  const hasDiscount =
-    typeof product.originalPrice === "number" &&
-    product.originalPrice > product.price;
-  const discountPercent = hasDiscount
-    ? Math.round(
-        ((product.originalPrice! - product.price) / product.originalPrice!) *
-          100,
-      )
-    : 0;
-
+  const pricing = getPricing(product);
   const isOutOfStock = product.stock <= 0;
-  const isLowStock = product.stock > 0 && product.stock <= 5;
+  const specLine = buildSpecLine(product);
+  const imageSrc = getProductImageSrc(product);
+  const productHref = ROUTES.productDetail(product.id);
+  const brandLine = `${product.brand}${product.series ? ` · ${product.series}` : ""}`;
+  const rememberReturnPosition = () => recordCatalogReturnTarget(product.id);
 
-  const specLines = buildSpecLines(product);
-  const freeGifts = product.freeGifts ?? [];
+  const cardDetails = (
+    <>
+      <p
+        className="text-muted-foreground line-clamp-1 min-h-4 text-xs font-semibold tracking-[0.08em] uppercase"
+        title={brandLine}
+      >
+        {brandLine}
+      </p>
+
+      <h3
+        className="line-clamp-2 min-h-[2.5rem] text-base leading-snug font-semibold break-words"
+        title={product.name}
+      >
+        {product.name}
+      </h3>
+
+      {specLine && (
+        <p className="text-muted-foreground line-clamp-1 text-[13px] leading-relaxed font-normal">
+          {specLine}
+        </p>
+      )}
+
+      <div className="mt-auto">
+        <PriceBlock product={product} pricing={pricing} />
+      </div>
+    </>
+  );
 
   return (
-    <article className="group/card bg-card text-card-foreground ring-foreground/5 hover:ring-primary/20 flex flex-col overflow-hidden rounded-2xl shadow-[0_2px_6px_-2px_rgba(0,0,0,0.05),0_8px_24px_-8px_rgba(0,0,0,0.06)] ring-1 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.12),0_4px_10px_-3px_rgba(0,0,0,0.05)]">
-      <Link href={ROUTES.productDetail(product.id)} className="contents">
-        <div className="bg-muted relative aspect-square w-full overflow-hidden">
-          {product.thumbnail && !imageFailed ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={product.thumbnail}
+    <>
+      <article className="group/card text-card-foreground surface-glass surface-hover hover:border-primary/35 relative flex h-full flex-col overflow-hidden rounded-2xl transition-[border-color,background-color,box-shadow] duration-200 hover:shadow-[0_24px_60px_-40px_rgba(37,99,235,0.35)]">
+        <div className="surface-inset relative aspect-square w-full overflow-hidden">
+          <Link
+            href={productHref}
+            onClick={rememberReturnPosition}
+            className="absolute inset-0 flex items-center justify-center p-3 sm:p-4"
+            aria-label={`View ${product.name}`}
+          >
+            <ProductImage
+              key={imageSrc ?? "fallback"}
+              src={imageSrc}
               alt={product.name}
-              className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover/card:scale-[1.05]"
-              onError={() => setImageFailed(true)}
-              loading="lazy"
+              productName={product.name}
             />
-          ) : (
-            <div className="text-muted-foreground flex h-full w-full items-center justify-center text-5xl font-bold">
-              {product.name.charAt(0)}
-            </div>
-          )}
+          </Link>
 
-          <div className="absolute top-3 left-3 flex max-w-[85%] flex-wrap gap-1.5">
-            {product.badge ? (
+          <div className="pointer-events-none absolute top-2.5 left-2.5 z-10 flex max-w-[70%] flex-col items-start gap-1">
+            {pricing.showDiscountBadge && (
+              <Badge className="h-6 rounded-md bg-rose-600 px-1.5 text-xs font-bold text-white shadow-sm">
+                -{pricing.discountPercent}%
+              </Badge>
+            )}
+            {!pricing.showDiscountBadge && product.badge && (
               <Badge
-                variant={
-                  /vip/i.test(product.badge) ? "default" : "secondary"
-                }
+                variant={/vip/i.test(product.badge) ? "default" : "secondary"}
                 className="h-5 px-1.5 text-[10px] font-bold uppercase"
               >
                 {product.badge}
               </Badge>
-            ) : (
-              <>
-                {product.isNewArrival && (
-                  <Badge className="h-5 px-1.5 text-[10px] font-bold">
-                    New
-                  </Badge>
-                )}
-                {product.isBestSeller && (
-                  <Badge
-                    variant="secondary"
-                    className="h-5 px-1.5 text-[10px] font-bold"
-                  >
-                    Best seller
-                  </Badge>
-                )}
-              </>
             )}
-            {hasDiscount && (
-              <Badge
-                variant="destructive"
-                className="h-5 px-1.5 text-[10px] font-bold"
-              >
-                -{discountPercent}%
+            {isOutOfStock && (
+              <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
+                Out of stock
               </Badge>
             )}
           </div>
 
-          {isOutOfStock && (
-            <span className="bg-foreground/85 absolute top-3 right-3 rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
-              Out of stock
-            </span>
-          )}
-
-          <div className="absolute inset-x-3 bottom-3 flex translate-y-2 items-center justify-center gap-2 opacity-0 transition-all duration-300 group-hover/card:translate-y-0 group-hover/card:opacity-100">
+          <div
+            className={cn(
+              "absolute inset-x-3 bottom-3 z-20 flex items-center justify-center gap-2 transition-all duration-200",
+              "pointer-events-none translate-y-1 opacity-0",
+              "group-hover/card:pointer-events-auto group-hover/card:translate-y-0 group-hover/card:opacity-100",
+              "group-focus-within/card:pointer-events-auto group-focus-within/card:translate-y-0 group-focus-within/card:opacity-100",
+              "[@media(hover:none)]:pointer-events-auto [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100",
+            )}
+          >
             <Button
               type="button"
               variant="secondary"
               size="icon-sm"
               className="shadow-lg"
-              aria-label="Quick view"
+              aria-label={`Quick view: ${product.name}`}
               aria-pressed={isQuickViewOpen}
-              onClick={(event) => {
-                event.preventDefault();
-                setIsQuickViewOpen((open) => !open);
-              }}
+              onClick={() => setIsQuickViewOpen(true)}
             >
               <Eye className="size-4" />
             </Button>
@@ -156,14 +342,11 @@ export function ProductCard({
                 className="shadow-lg"
                 aria-label={
                   isComparing
-                    ? "Remove from comparison"
-                    : "Add to comparison"
+                    ? `Remove ${product.name} from comparison`
+                    : `Add ${product.name} to comparison`
                 }
                 aria-pressed={isComparing}
-                onClick={(event) => {
-                  event.preventDefault();
-                  onToggleCompare(product.id);
-                }}
+                onClick={() => onToggleCompare(product.id)}
               >
                 <Scale className="size-4" />
               </Button>
@@ -171,103 +354,37 @@ export function ProductCard({
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col gap-2 p-4">
-          <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-            {product.brand}
-            {product.series ? ` · ${product.series}` : ""}
-          </p>
-          <h3 className="line-clamp-2 text-sm font-semibold leading-snug">
-            {product.name}
-          </h3>
-
-          <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
-            <Star className="size-3.5 fill-amber-400 text-amber-400" />
-            <span className="text-foreground font-semibold">
-              {product.rating.toFixed(1)}
-            </span>
-            <span>({product.reviewCount})</span>
-            <span className="text-border mx-1">•</span>
-            <span>{product.soldCount.toLocaleString()} sold</span>
-          </div>
-
-          <div className="flex items-baseline gap-2 pt-1">
-            <span className="text-base font-bold text-rose-600 dark:text-rose-400">
-              {formatCurrency(product.price, product.currency)}
-            </span>
-            {hasDiscount && (
-              <span className="text-muted-foreground text-xs line-through">
-                {formatCurrency(product.originalPrice!, product.currency)}
-              </span>
-            )}
-          </div>
-
-          {specLines.length > 0 && (
-            <dl className="border-border/60 mt-1 space-y-0.5 border-t pt-2 text-xs leading-relaxed">
-              {specLines.map((line) => (
-                <div key={line.label} className="flex gap-1.5">
-                  <dt className="text-muted-foreground shrink-0 font-medium">
-                    {line.label}:
-                  </dt>
-                  <dd className="text-foreground/90 line-clamp-1 flex-1">
-                    {line.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-
-          {product.productCode && (
-            <p className="text-muted-foreground/80 text-[11px]">
-              Code: <span className="font-medium">{product.productCode}</span>
-            </p>
-          )}
-
-          {freeGifts.length > 0 && (
-            <ul className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-              {freeGifts.slice(0, 2).map((gift, index) => (
-                <li key={index} className="flex items-start gap-1">
-                  <Gift className="mt-0.5 size-3 shrink-0" />
-                  <span className="line-clamp-1">Free: {gift}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {isLowStock && (
-            <p className="text-destructive text-xs font-medium">
-              Only {product.stock} left in stock
-            </p>
-          )}
-        </div>
-      </Link>
-
-      <div className="px-4 pb-4">
-        <Button
-          asChild
-          variant={isOutOfStock ? "secondary" : "default"}
-          size="sm"
-          className="w-full"
-        >
-          <Link href={ROUTES.contact}>
-            <Phone className="mr-1.5 size-3.5" />
-            {isOutOfStock ? "Ask about restock" : "Contact to order"}
+        <div className="flex flex-1 flex-col p-3 sm:p-4">
+          <Link
+            href={productHref}
+            onClick={rememberReturnPosition}
+            className="flex flex-1 flex-col gap-1.5"
+          >
+            {cardDetails}
           </Link>
-        </Button>
-
-        <div
-          className={`grid transition-all duration-300 ${
-            isQuickViewOpen
-              ? "mt-3 grid-rows-[1fr] opacity-100"
-              : "grid-rows-[0fr] opacity-0"
-          }`}
-        >
-          <div className="overflow-hidden">
-            <p className="text-muted-foreground text-xs leading-relaxed">
-              {product.description}
-            </p>
-          </div>
         </div>
-      </div>
-    </article>
+
+        <div className="px-3 pb-3 sm:px-4 sm:pb-4">
+          <Button
+            asChild
+            variant={isOutOfStock ? "secondary" : "default"}
+            size="sm"
+            className="w-full"
+          >
+            <Link href={ROUTES.contact}>
+              <Phone className="mr-1.5 size-3.5" />
+              {isOutOfStock ? "Ask about restock" : "Contact to order"}
+            </Link>
+          </Button>
+        </div>
+      </article>
+
+      {isQuickViewOpen && (
+        <QuickViewDialog
+          product={product}
+          onClose={() => setIsQuickViewOpen(false)}
+        />
+      )}
+    </>
   );
 }

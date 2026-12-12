@@ -19,7 +19,10 @@ export function SalesBarChart({ data }: SalesBarChartProps) {
   return (
     <div className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
+        <BarChart
+          data={data}
+          margin={{ top: 8, right: 16, bottom: 8, left: 0 }}
+        >
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
           <XAxis
             dataKey="month"
@@ -41,11 +44,7 @@ export function SalesBarChart({ data }: SalesBarChartProps) {
               } as React.CSSProperties
             }
           />
-          <Bar
-            dataKey="orders"
-            fill="var(--primary)"
-            radius={[6, 6, 0, 0]}
-          />
+          <Bar dataKey="orders" fill="var(--primary)" radius={[6, 6, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

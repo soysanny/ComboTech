@@ -11,6 +11,7 @@ import {
   Sparkles,
   ArrowRight,
   CheckCircle2,
+  type LucideIcon,
 } from "lucide-react";
 import { PageWrapper } from "@/components/layout/PageWrapper";
 import { Badge } from "@/components/ui/badge";
@@ -25,9 +26,18 @@ import {
 } from "@/components/ui/card";
 import { ROUTES } from "@/constants/routes";
 import { SITE } from "@/constants/site";
+import { cn } from "@/lib/utils";
 import { ContactForm } from "@/features/contact";
 
-const contactChannels = [
+interface ContactChannel {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  href?: string;
+  status?: boolean;
+}
+
+const contactChannels: ContactChannel[] = [
   {
     icon: Mail,
     label: "Email",
@@ -44,6 +54,7 @@ const contactChannels = [
     icon: MessageSquare,
     label: "Live chat",
     value: "Available soon",
+    status: true,
   },
   {
     icon: MapPin,
@@ -66,25 +77,26 @@ const expectations = [
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(135deg,oklch(0.22_0.04_260),oklch(0.32_0.08_250))] px-6 py-16 text-white shadow-2xl sm:px-12 sm:py-20 lg:py-24">
+    <section className="banner-gradient relative overflow-hidden rounded-3xl border border-white/20 px-6 py-16 text-white shadow-[0_40px_120px_-60px_rgba(2,6,23,0.45)] backdrop-blur-xl sm:px-12 sm:py-20 lg:py-24">
       <ParticlesBg theme="dark" background={false} />
       <div className="relative z-10 max-w-3xl">
         <Badge className="mb-5 border-white/20 bg-white/10 text-white backdrop-blur-sm">
           <Sparkles className="mr-1.5 size-3.5" />
           We&apos;re here to help
         </Badge>
-        <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+        <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
           Contact Us
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/80">
           Questions about an order, a product, or a payment? Our team is ready
-          to help. Reach out and we&apos;ll get back to you as quickly as we can.
+          to help. Reach out and we&apos;ll get back to you as quickly as we
+          can.
         </p>
       </div>
 
       <div className="pointer-events-none absolute inset-0 opacity-40">
-        <div className="absolute top-0 right-0 h-96 w-96 translate-x-1/3 -translate-y-1/3 rounded-full bg-primary/30 blur-3xl" />
-        <div className="absolute bottom-0 left-0 h-80 w-80 -translate-x-1/3 translate-y-1/3 rounded-full bg-accent/30 blur-3xl" />
+        <div className="bg-primary/30 absolute top-0 right-0 h-96 w-96 translate-x-1/3 -translate-y-1/3 rounded-full blur-3xl" />
+        <div className="bg-accent/30 absolute bottom-0 left-0 h-80 w-80 -translate-x-1/3 translate-y-1/3 rounded-full blur-3xl" />
       </div>
     </section>
   );
@@ -97,15 +109,29 @@ function ContactInfo() {
         {contactChannels.map((channel) => {
           const Icon = channel.icon;
           const content = (
-            <div className="group flex h-full items-start gap-3 rounded-2xl border border-transparent bg-white/60 p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-md dark:bg-white/5 dark:hover:bg-white/10">
-              <div className="bg-primary/10 text-primary inline-flex size-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110">
+            <div
+              className={cn(
+                "surface-glass flex h-full items-start gap-4 rounded-xl p-5 font-[family-name:var(--font-inter)] transition-all duration-300 sm:p-6",
+                channel.href &&
+                  "surface-hover group hover:-translate-y-0.5 hover:shadow-md",
+              )}
+            >
+              <div className="bg-primary/10 text-primary inline-flex size-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105">
                 <Icon className="size-5" />
               </div>
-              <div>
-                <p className="text-xs font-medium tracking-wide uppercase text-muted-foreground">
+              <div className="min-w-0 flex-1">
+                <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                   {channel.label}
                 </p>
-                <p className="mt-0.5 font-semibold">{channel.value}</p>
+                {channel.status ? (
+                  <span className="border-primary/20 bg-primary/10 text-primary mt-1.5 inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium">
+                    {channel.value}
+                  </span>
+                ) : (
+                  <p className="mt-1 leading-relaxed font-semibold break-words">
+                    {channel.value}
+                  </p>
+                )}
               </div>
             </div>
           );
@@ -113,7 +139,7 @@ function ContactInfo() {
             <a
               key={channel.label}
               href={channel.href}
-              className="block h-full focus-visible:outline-none focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 rounded-2xl"
+              className="focus-visible:ring-ring/60 focus-visible:ring-offset-background block h-full rounded-xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               {content}
             </a>
@@ -125,16 +151,16 @@ function ContactInfo() {
         })}
       </div>
 
-      <div className="rounded-2xl border border-transparent bg-white/60 p-6 shadow-sm dark:bg-white/5">
+      <div className="surface-glass rounded-2xl p-6">
         <div className="flex items-center gap-2">
-          <Clock className="size-5 text-primary" />
+          <Clock className="text-primary size-5" />
           <h2 className="text-lg font-semibold">Support hours</h2>
         </div>
         <ul className="mt-4 space-y-2.5 text-sm">
           {supportHours.map((row) => (
             <li
               key={row.day}
-              className="flex items-center justify-between gap-4 border-b border-dashed border-border/60 pb-2.5 last:border-0 last:pb-0"
+              className="border-border/60 flex items-center justify-between gap-4 border-b border-dashed pb-2.5 last:border-0 last:pb-0"
             >
               <span className="text-muted-foreground">{row.day}</span>
               <span className="font-medium">{row.time}</span>
@@ -143,15 +169,15 @@ function ContactInfo() {
         </ul>
       </div>
 
-      <div className="rounded-2xl border border-transparent bg-white/60 p-6 shadow-sm dark:bg-white/5">
+      <div className="surface-glass rounded-2xl p-6">
         <div className="flex items-center gap-2">
-          <Headphones className="size-5 text-primary" />
+          <Headphones className="text-primary size-5" />
           <h2 className="text-lg font-semibold">What to expect</h2>
         </div>
         <ul className="mt-4 space-y-3 text-sm">
           {expectations.map((item) => (
             <li key={item} className="flex items-start gap-2.5">
-              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+              <CheckCircle2 className="text-primary mt-0.5 size-4 shrink-0" />
               <span className="text-muted-foreground">{item}</span>
             </li>
           ))}
@@ -163,7 +189,7 @@ function ContactInfo() {
 
 function CTABanner() {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(135deg,oklch(0.55_0.18_250),oklch(0.65_0.16_190))] px-6 py-12 text-white shadow-xl sm:px-12 sm:py-16">
+    <section className="banner-gradient relative overflow-hidden rounded-3xl border border-white/20 px-6 py-12 text-white shadow-[0_40px_120px_-60px_rgba(2,6,23,0.45)] backdrop-blur-xl sm:px-12 sm:py-16">
       <div className="relative z-10 flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
         <div>
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -198,7 +224,7 @@ export function ContactPageContent() {
       <Hero />
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
         <ContactInfo />
-        <Card className="border-white/60 bg-white/80 shadow-[0_18px_55px_-30px_rgba(15,23,42,0.55)] backdrop-blur-sm dark:bg-card/80">
+        <Card className="surface-glass">
           <CardHeader className="space-y-1">
             <CardTitle>Send us a message</CardTitle>
             <CardDescription>

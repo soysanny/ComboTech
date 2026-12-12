@@ -29,7 +29,7 @@ export function DataTableToolbar({
       )}
     >
       <div className="relative w-full sm:max-w-xs">
-        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
         <Input
           type="search"
           placeholder={searchPlaceholder}
@@ -39,7 +39,9 @@ export function DataTableToolbar({
           aria-label={searchPlaceholder}
         />
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+      )}
     </div>
   );
 }
