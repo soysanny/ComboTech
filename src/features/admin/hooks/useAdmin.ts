@@ -6,7 +6,13 @@ import type { Category, CreateProductInput } from "@/features/products/types";
 import { productKeys } from "@/features/products/hooks/useProducts";
 import { bannerKeys } from "@/features/banners/hooks/useBanners";
 import { adminService } from "../services/adminService";
-import type { Banner, Coupon, CreateCouponInput } from "../types";
+import type {
+  AdminAccount,
+  Banner,
+  Coupon,
+  CreateAdminInput,
+  CreateCouponInput,
+} from "../types";
 
 export const adminKeys = {
   all: ["admin"] as const,
@@ -20,6 +26,7 @@ export const adminKeys = {
   banners: () => [...adminKeys.all, "banners"] as const,
   logs: () => [...adminKeys.all, "logs"] as const,
   messages: () => [...adminKeys.all, "messages"] as const,
+  admins: () => [...adminKeys.all, "admins"] as const,
 };
 
 // --- Stats ---
@@ -355,3 +362,66 @@ export function useAdminMessages() {
     queryFn: () => adminService.getMessages(),
   });
 }
+
+// --- Admin accounts (super-admin only) ---
+
+export function useAdminAccounts(page = 1, pageSize = 10) {
+  return useQuery({
+    queryKey: [...adminKeys.admins(), page, pageSize],
+    queryFn: () => adminService.getAdmins(page, pageSize),
+  });
+}
+
+export function useCreateAdminAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateAdminInput) => adminService.createAdmin(input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: adminKeys.admins() });
+      toast.success("Admin account created");
+    },
+    onError: (error: Error) =>
+      toast.error(error.message ?? "Failed to create admin"),
+  });
+}
+
+export function useDeleteAdminAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => adminService.deleteAdmin(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: adminKeys.admins() });
+      toast.success("Admin account deleted");
+    },
+    onError: (error: Error) =>
+      toast.error(error.message ?? "Failed to delete admin"),
+  });
+}
+
+export function useSetAdminBlocked() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, blocked }: { id: string; blocked: boolean }) =>
+      adminService.setAdminBlocked(id, blocked),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: adminKeys.admins() });
+      toast.success("Admin updated");
+    },
+    onError: (error: Error) =>
+      toast.error(error.message ?? "Failed to update admin"),
+  });
+}
+
+export function useSendAdminResetEmail() {
+  return useMutation({
+    mutationFn: (id: string) => adminService.sendAdminResetEmail(id),
+    onSuccess: (result) => {
+      if (result.sent) toast.success("Password reset email sent");
+      else toast.error(result.message || "Could not send reset email");
+    },
+    onError: (error: Error) =>
+      toast.error(error.message ?? "Failed to send reset email"),
+  });
+}
+
+export type { AdminAccount };

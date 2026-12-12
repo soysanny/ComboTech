@@ -13,6 +13,20 @@ interface UserRecord {
   createdAt: string;
 }
 
+/** Whitelist safe fields so password/reset hashes never leave the server. */
+function toPublicUser(user: UserRecord) {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    address: user.address,
+    role: user.role,
+    blocked: user.blocked,
+    createdAt: user.createdAt,
+  };
+}
+
 export async function GET(request: Request) {
   const auth = await getAuth(request);
   if (!auth || auth.role !== "admin") return unauthorized();
@@ -22,6 +36,6 @@ export async function GET(request: Request) {
   const pageSize = Number(searchParams.get("pageSize") ?? "10");
 
   const users = await getCollection<UserRecord>("users");
-  const customers = users.filter((u) => u.role === "user");
+  const customers = users.filter((u) => u.role === "user").map(toPublicUser);
   return NextResponse.json(paginate(customers, page, pageSize));
 }

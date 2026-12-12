@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCollection } from "@/lib/db";
 import { signToken } from "@/lib/auth";
 import { verifyPassword } from "@/lib/password";
+import { isSuperAdminEmail } from "@/lib/roles";
 import { getClientIp, readJsonBody } from "@/lib/http";
 import { rateLimit, resetRateLimit, retryAfterSeconds } from "@/lib/rateLimit";
 import type { AuthUser } from "@/redux/slices/authSlice";
@@ -121,6 +122,7 @@ export async function POST(request: Request) {
         address: user.address,
         role: user.role,
         avatarUrl: user.avatarUrl,
+        isSuperAdmin: isSuperAdminEmail(user.email),
       },
     });
 

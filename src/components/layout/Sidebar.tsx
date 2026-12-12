@@ -15,10 +15,14 @@ import {
   ScrollText,
   LogOut,
   Menu,
+  KeyRound,
+  ShieldCheck,
 } from "lucide-react";
 import { useState } from "react";
 import { ROUTES } from "@/constants/routes";
 import { cn } from "@/lib/utils";
+import { useAppSelector } from "@/redux/hooks";
+import { useHydrated } from "@/hooks/useHydrated";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useLogout } from "@/features/auth/hooks/useLogout";
@@ -40,12 +44,25 @@ const adminItems: SidebarItem[] = [
   { label: "Coupons", href: ROUTES.adminCoupons, icon: Ticket },
   { label: "Banners", href: ROUTES.adminBanners, icon: ImageIcon },
   { label: "Logs", href: ROUTES.adminLogs, icon: ScrollText },
+  { label: "Admins", href: ROUTES.adminTeam, icon: ShieldCheck },
+  { label: "Account", href: ROUTES.adminAccount, icon: KeyRound },
 ];
 
 function SidebarContent({ items }: { items: SidebarItem[] }) {
   const pathname = usePathname();
   const router = useRouter();
   const logout = useLogout();
+  const isSuperAdmin = useAppSelector(
+    (state) => state.auth.user?.isSuperAdmin === true,
+  );
+  // Persisted auth is only known on the client; hide the owner-only link during
+  // hydration, then reveal it after mount to avoid a server/client mismatch.
+  const hydrated = useHydrated();
+
+  // Owner-only management link is hidden for ordinary admins.
+  const visibleItems = items.filter(
+    (item) => item.href !== ROUTES.adminTeam || (hydrated && isSuperAdmin),
+  );
 
   return (
     <div className="flex h-full flex-col">
@@ -62,7 +79,7 @@ function SidebarContent({ items }: { items: SidebarItem[] }) {
 
       <nav className="flex-1 overflow-auto px-3 py-4" aria-label="Sidebar">
         <ul className="space-y-1">
-          {items.map((item) => {
+          {visibleItems.map((item) => {
             const isActive = pathname.startsWith(item.href);
             const Icon = item.icon;
             return (

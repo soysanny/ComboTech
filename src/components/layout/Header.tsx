@@ -15,6 +15,7 @@ import { Suspense, useRef, useState } from "react";
 import { ROUTES } from "@/constants/routes";
 import { SITE, CATEGORY_NAV, BRAND_NAV, brandNavHref } from "@/constants/site";
 import { cn } from "@/lib/utils";
+import { useHydrated } from "@/hooks/useHydrated";
 import { Button } from "@/components/ui/button";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { toggleTheme } from "@/redux/slices/themeSlice";
@@ -87,6 +88,10 @@ function Logo() {
 function ThemeToggle() {
   const dispatch = useAppDispatch();
   const mode = useAppSelector((state: RootState) => state.theme.mode);
+  // The persisted theme is only known on the client; render a stable label
+  // during hydration, then reflect the real mode after mount.
+  const hydrated = useHydrated();
+  const label = hydrated ? `Switch theme, currently ${mode}` : "Toggle theme";
 
   return (
     <Button
@@ -94,7 +99,7 @@ function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={() => dispatch(toggleTheme())}
-      aria-label={`Switch theme, currently ${mode}`}
+      aria-label={label}
       title="Toggle theme"
       className="text-foreground/70 hover:text-foreground hover:bg-[var(--hover-bg)]"
     >

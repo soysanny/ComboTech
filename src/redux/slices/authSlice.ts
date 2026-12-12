@@ -9,6 +9,7 @@ export interface AuthUser {
   address?: string;
   role: UserRole;
   avatarUrl?: string;
+  isSuperAdmin?: boolean;
 }
 
 export interface AuthState {

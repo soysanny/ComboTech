@@ -58,9 +58,9 @@ export type RootState = ReturnType<typeof rootReducer>;
 const persistedReducer = persistReducer(
   {
     key: "svc-store-root",
-    // v2: the JWT is no longer stored client-side; bumping the version drops
-    // any token persisted by older builds from localStorage.
-    version: 2,
+    // v3: add the owner flag (isSuperAdmin) to the persisted session.
+    // v2: the JWT is no longer stored client-side.
+    version: 3,
     storage,
     // Persist ONLY client/UI state, per the state-ownership rule.
     whitelist: ["auth", "theme"],

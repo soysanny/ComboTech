@@ -1,5 +1,11 @@
 import { API_BASE_URL, ENDPOINTS } from "@/services/api/endpoints";
-import type { AuthResponse, LoginInput } from "../types";
+import type {
+  AuthResponse,
+  ChangePasswordInput,
+  ForgotPasswordInput,
+  LoginInput,
+  ResetPasswordInput,
+} from "../types";
 
 async function requestJson<T>(
   path: string,
@@ -29,8 +35,8 @@ async function requestJson<T>(
 }
 
 /**
- * Auth service — staff (admin) authentication only. The storefront
- * has no customer accounts, so only login and logout are supported.
+ * Auth service — staff (admin) authentication: login/logout plus the
+ * password recovery flow (forgot, reset, change).
  */
 export const authService = {
   login: (input: LoginInput) =>
@@ -41,5 +47,20 @@ export const authService = {
   logout: () =>
     requestJson<{ success: boolean }>(ENDPOINTS.auth.logout, {
       method: "POST",
+    }),
+  forgotPassword: (input: ForgotPasswordInput) =>
+    requestJson<{ message: string }>(ENDPOINTS.auth.forgotPassword, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  resetPassword: (input: ResetPasswordInput) =>
+    requestJson<{ message: string }>(ENDPOINTS.auth.resetPassword, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  changePassword: (input: ChangePasswordInput) =>
+    requestJson<{ message: string }>(ENDPOINTS.auth.changePassword, {
+      method: "POST",
+      body: JSON.stringify(input),
     }),
 };

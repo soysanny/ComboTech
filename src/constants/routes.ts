@@ -12,6 +12,8 @@ export const ROUTES = {
 
   // Staff auth
   login: "/login",
+  forgotPassword: "/forgot-password",
+  resetPassword: "/reset-password",
 
   // Admin (prefixed with /admin so route groups don't collide with storefront)
   adminDashboard: "/admin/dashboard",
@@ -24,6 +26,8 @@ export const ROUTES = {
   adminBanners: "/admin/banners",
   adminLogs: "/admin/logs",
   adminMessages: "/admin/messages",
+  adminAccount: "/admin/account",
+  adminTeam: "/admin/team",
 
   // Error / status
   forbidden: "/403",

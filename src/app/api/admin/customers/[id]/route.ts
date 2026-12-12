@@ -14,6 +14,20 @@ interface UserRecord {
   createdAt: string;
 }
 
+/** Whitelist safe fields so password/reset hashes never leave the server. */
+function toPublicUser(user: UserRecord) {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    address: user.address,
+    role: user.role,
+    blocked: user.blocked,
+    createdAt: user.createdAt,
+  };
+}
+
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -40,5 +54,5 @@ export async function PATCH(
     await saveCollection("users", users);
   }
 
-  return NextResponse.json({ data: user });
+  return NextResponse.json({ data: toPublicUser(user) });
 }

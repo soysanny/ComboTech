@@ -9,9 +9,11 @@ import type {
 import type { Order } from "@/features/orders/types";
 import type {
   ActivityLog,
+  AdminAccount,
   AdminStats,
   Banner,
   Coupon,
+  CreateAdminInput,
   CreateCouponInput,
   Customer,
 } from "../types";
@@ -87,6 +89,25 @@ export const adminService = {
     apiClient.patch<{ data: Customer }>(ENDPOINTS.admin.customer(id), {
       blocked,
     }),
+
+  // Admin accounts (super-admin only)
+  getAdmins: (page = 1, pageSize = 10) =>
+    apiClient.get<PaginatedResponse<AdminAccount>>(ENDPOINTS.admin.admins, {
+      page,
+      pageSize,
+    }),
+  createAdmin: (input: CreateAdminInput) =>
+    apiClient.post<{ data: AdminAccount }>(ENDPOINTS.admin.admins, input),
+  deleteAdmin: (id: string) =>
+    apiClient.delete<{ success: boolean }>(ENDPOINTS.admin.adminAccount(id)),
+  setAdminBlocked: (id: string, blocked: boolean) =>
+    apiClient.patch<{ data: AdminAccount }>(ENDPOINTS.admin.adminAccount(id), {
+      blocked,
+    }),
+  sendAdminResetEmail: (id: string) =>
+    apiClient.post<{ sent: boolean; message: string }>(
+      ENDPOINTS.admin.adminReset(id),
+    ),
 
   // Orders
   getOrders: (page = 1, pageSize = 10, status?: string, search?: string) =>

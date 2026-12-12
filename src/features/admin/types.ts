@@ -33,6 +33,22 @@ export interface Customer {
   createdAt: string;
 }
 
+export interface AdminAccount {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  blocked: boolean;
+  createdAt: string;
+  isSuperAdmin: boolean;
+}
+
+export interface CreateAdminInput {
+  name: string;
+  email: string;
+  password: string;
+}
+
 export type DiscountType = "percentage" | "amount";
 
 export interface Coupon {

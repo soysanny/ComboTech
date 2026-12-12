@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -111,6 +112,15 @@ export function LoginForm() {
               </Button>
             </div>
           </FormField>
+
+          <div className="flex justify-end">
+            <Link
+              href={ROUTES.forgotPassword}
+              className="text-muted-foreground hover:text-foreground text-sm font-medium hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
 
           <Button type="submit" className="w-full" disabled={login.isPending}>
             {login.isPending ? (

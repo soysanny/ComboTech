@@ -10,6 +10,9 @@ export const ENDPOINTS = {
     login: "/auth/login",
     logout: "/auth/logout",
     me: "/auth/me",
+    forgotPassword: "/auth/forgot-password",
+    resetPassword: "/auth/reset-password",
+    changePassword: "/auth/change-password",
   },
   products: {
     list: "/products",
@@ -42,5 +45,8 @@ export const ENDPOINTS = {
     coupon: (id: string) => `/admin/coupons/${id}`,
     banners: "/admin/banners",
     logs: "/admin/logs",
+    admins: "/admin/admins",
+    adminAccount: (id: string) => `/admin/admins/${id}`,
+    adminReset: (id: string) => `/admin/admins/${id}/reset`,
   },
 } as const;
