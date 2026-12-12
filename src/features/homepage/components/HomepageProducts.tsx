@@ -115,14 +115,19 @@ export function HomepageProducts() {
     <section className="animate-fade-in space-y-5">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h2 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
+          <h2 className="text-foreground font-heading text-xl font-bold tracking-tight sm:text-2xl">
             All products
           </h2>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-sm text-[#b8bfd0]">
             Browse every brand and category in one place.
           </p>
         </div>
-        <Button asChild variant="ghost" size="sm" className="gap-1">
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="font-heading gap-1 text-sm font-semibold"
+        >
           <Link href={ROUTES.products}>
             View all
             <ArrowRight className="size-4" />

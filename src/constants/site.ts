@@ -37,7 +37,7 @@ export const SOCIAL_LINKS: SocialLink[] = [
   {
     key: "tiktok",
     label: "TikTok",
-    href: "https://www.tiktok.com/@cccomputer",
+    href: "https://www.tiktok.com/@cambotech4?r=1&_t=ZS-9BvJF9RloWq",
   },
 ];
 

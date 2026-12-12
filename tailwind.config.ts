@@ -21,6 +21,15 @@ const config: Config = {
         laptop: "1024px",
         desktop: "1440px",
       },
+      fontFamily: {
+        heading: [
+          "var(--font-space-grotesk)",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        body: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
+      },
     },
   },
   plugins: [],

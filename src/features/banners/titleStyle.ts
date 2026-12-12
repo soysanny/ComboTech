@@ -11,13 +11,13 @@ export const BANNER_TITLE_FONT_OPTIONS: {
 }[] = [
   {
     value: "sans",
-    label: "Sans (Geist)",
-    css: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
+    label: "Sans (Inter)",
+    css: "var(--font-inter), ui-sans-serif, system-ui, sans-serif",
   },
   {
     value: "brand",
-    label: "Brand (Sora)",
-    css: "var(--font-sora), ui-sans-serif, system-ui, sans-serif",
+    label: "Brand (Space Grotesk)",
+    css: "var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif",
   },
   {
     value: "mono",
